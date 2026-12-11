@@ -35,11 +35,8 @@ export async function register(req, res) {
     termsAccepted: true,
   });
 
-  const token = signToken(user);
-  res.cookie(COOKIE_NAME, token, cookieOptions);
-
   res.status(201).json({
-    message: "Registered successfully",
+    message: "Registered successfully. Please log in to continue.",
     user,
   });
 }
