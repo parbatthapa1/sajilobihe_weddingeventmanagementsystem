@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Check backend API health"
+url: http://localhost:8000/api/health
+method: GET
+order: 500

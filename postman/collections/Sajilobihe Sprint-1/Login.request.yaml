@@ -1,0 +1,12 @@
+$kind: http-request
+description: "Login with email and password (sets JWT cookie)"
+url: http://localhost:8000/api/auth/login
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "email": "pooja@sajilobihe.com",
+      "password": "Client@1234"
+    }
+order: 2000

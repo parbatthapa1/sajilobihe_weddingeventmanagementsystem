@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Create a new booking (requires authenticated cookie)"
+url: http://localhost:8000/api/bookings
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "venueId": 1,
+      "eventType": "Wedding & Reception",
+      "eventDate": "2027-02-15",
+      "shift": "evening",
+      "guestCount": 850,
+      "includeCatering": true,
+      "includeDecor": true
+    }
+order: 5000
