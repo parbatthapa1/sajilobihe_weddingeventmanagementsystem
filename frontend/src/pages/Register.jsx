@@ -51,7 +51,13 @@ export default function Register() {
         confirmPassword: form.confirmPassword,
         acceptedTerms: form.acceptedTerms,
       });
-      navigate("/dashboard");
+      navigate("/login", {
+        state: {
+          successMessage:
+            "Account created successfully! Please log in to access your Sajilobihe dashboard.",
+          email: form.email.trim(),
+        },
+      });
     } catch (err) {
       setServerError(err.message || "Could not create account");
     } finally {

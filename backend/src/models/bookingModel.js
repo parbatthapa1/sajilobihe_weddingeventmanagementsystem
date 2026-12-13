@@ -50,8 +50,16 @@ export async function findBookedSlotsByVenue(venueId) {
   return result.rows;
 }
 
+export async function countBookings() {
+  const result = await pool.query("SELECT COUNT(*)::int AS total FROM bookings");
+  return result.rows[0].total;
+}
+
 export async function createBooking(data) {
-  const code = `SB-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-3)}`;
+  const code =
+    data.bookingCode ||
+    `SB-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-3)}`;
+  const initialStatus = data.status || "pending";
   const result = await pool.query(
     `INSERT INTO bookings (
       booking_code, venue_id, user_id, event_type, event_date, shift,
@@ -64,7 +72,7 @@ export async function createBooking(data) {
       $7, $8, $9,
       $10, $11, $12,
       $13, $14, $15,
-      'pending', $16
+      $16, $17
     ) RETURNING *`,
     [
       code,
@@ -82,6 +90,7 @@ export async function createBooking(data) {
       data.vatAmountNpr,
       data.totalAmountNpr,
       data.advanceAmountNpr,
+      initialStatus,
       data.notes || "",
     ],
   );

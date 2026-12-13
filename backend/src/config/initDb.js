@@ -8,17 +8,28 @@ import {
 import {
   createVenuesTable,
   countVenues,
+  findAllVenues,
   insertVenue,
 } from "../models/venueModel.js";
-import { createBookingsTable } from "../models/bookingModel.js";
+import {
+  countBookings,
+  createBooking,
+  createBookingsTable,
+} from "../models/bookingModel.js";
 import { seedVenues } from "../data/venueData.js";
+
+function futureDateStr(daysAhead) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toISOString().split("T")[0];
+}
 
 async function seedInitialData() {
   let owner = await findByEmail("owner@sajilobihe.com");
   if (!owner) {
     const passwordHash = await bcrypt.hash("Owner@1234", 10);
     owner = await createUser({
-      name: "Birendra K. (Venue Host)",
+      name: "Birendra K.",
       email: "owner@sajilobihe.com",
       phone: "+977 9841229900",
       passwordHash,
@@ -27,10 +38,10 @@ async function seedInitialData() {
     });
   }
 
-  const demoClient = await findByEmail("pooja@sajilobihe.com");
+  let demoClient = await findByEmail("pooja@sajilobihe.com");
   if (!demoClient) {
     const passwordHash = await bcrypt.hash("Client@1234", 10);
-    await createUser({
+    demoClient = await createUser({
       name: "Pooja Shrestha",
       email: "pooja@sajilobihe.com",
       phone: "+977 9841893210",
@@ -46,6 +57,79 @@ async function seedInitialData() {
       await insertVenue({ ...venue, ownerId: owner.id });
     }
     console.log(`Seeded ${seedVenues.length} wedding venues`);
+  }
+
+  const totalBookings = await countBookings();
+  if (totalBookings === 0) {
+    const allVenues = await findAllVenues();
+    const imperial = allVenues.find((v) => v.name.includes("Imperial")) || allVenues[0];
+    const heritage = allVenues.find((v) => v.name.includes("Heritage")) || allVenues[1] || allVenues[0];
+    const annapurna = allVenues.find((v) => v.name.includes("Annapurna")) || allVenues[2] || allVenues[0];
+
+    const samples = [
+      {
+        bookingCode: "SB-8921",
+        venue: imperial,
+        eventType: "Wedding & Reception",
+        eventDate: futureDateStr(45),
+        shift: "evening",
+        guestCount: 900,
+        status: "approved",
+        notes: "Grand Crystal Ballroom + Newari & Mughlai Feast",
+      },
+      {
+        bookingCode: "SB-8924",
+        venue: heritage,
+        eventType: "Vivaha Mandap Ceremony",
+        eventDate: futureDateStr(52),
+        shift: "day",
+        guestCount: 650,
+        status: "pending",
+        notes: "Carved Wood Mandap & Samay Baji morning welcome",
+      },
+      {
+        bookingCode: "SB-8930",
+        venue: annapurna,
+        eventType: "Mehendi & Sangeet",
+        eventDate: futureDateStr(60),
+        shift: "evening",
+        guestCount: 700,
+        status: "approved",
+        notes: "Lakeside lawn lighting & 4 luxury guest cottages",
+      },
+    ];
+
+    for (const s of samples) {
+      if (!s.venue) continue;
+      const base = Number(s.venue.base_price_npr);
+      const catering = s.guestCount * Number(s.venue.price_per_plate_npr);
+      const decor = 65000;
+      const subtotal = base + catering + decor;
+      const vat = Math.round(subtotal * 0.13);
+      const total = subtotal + vat;
+      const advance = Math.round(total * 0.2);
+
+      await createBooking({
+        bookingCode: s.bookingCode,
+        venueId: s.venue.id,
+        userId: demoClient.id,
+        eventType: s.eventType,
+        eventDate: s.eventDate,
+        shift: s.shift,
+        guestCount: s.guestCount,
+        includeCatering: true,
+        includeDecor: true,
+        baseAmountNpr: base,
+        cateringAmountNpr: catering,
+        decorAmountNpr: decor,
+        vatAmountNpr: vat,
+        totalAmountNpr: total,
+        advanceAmountNpr: advance,
+        status: s.status,
+        notes: s.notes,
+      });
+    }
+    console.log("Seeded initial wedding bookings");
   }
 }
 

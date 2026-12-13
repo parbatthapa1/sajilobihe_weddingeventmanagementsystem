@@ -1,6 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 import { validateBooking } from "../utils/validator.js";
-import { findVenueById } from "../models/venueModel.js";
+import { findAllVenues, findVenueById } from "../models/venueModel.js";
 import {
   createBooking,
   findActiveSlot,
@@ -20,30 +20,66 @@ export async function listBookings(req, res) {
       req.userId,
       req.userRole === "admin",
     );
-    const totalConfirmedRevenue = bookings
-      .filter((b) => b.status === "approved")
-      .reduce((sum, b) => sum + Number(b.total_amount_npr || 0), 0);
-    const activeConfirmedCount = bookings.filter(
-      (b) => b.status === "approved",
-    ).length;
+    const venues = await findAllVenues(
+      req.userRole === "admin" ? {} : { ownerId: req.userId },
+    );
+    const approvedBookings = bookings.filter((b) => b.status === "approved");
+    const totalConfirmedRevenue = approvedBookings.reduce(
+      (sum, b) => sum + Number(b.total_amount_npr || 0),
+      0,
+    );
+    const activeConfirmedCount = approvedBookings.length;
     const pendingCount = bookings.filter((b) => b.status === "pending").length;
-    const totalAdvanceEscrow = bookings
-      .filter((b) => b.status === "approved" || b.status === "pending")
-      .reduce((sum, b) => sum + Number(b.advance_amount_npr || 0), 0);
+    const activeAdvances = bookings.filter(
+      (b) => b.status === "approved" || b.status === "pending",
+    );
+    const totalAdvanceEscrow = activeAdvances.reduce(
+      (sum, b) => sum + Number(b.advance_amount_npr || 0),
+      0,
+    );
+    const averageAdvance =
+      activeAdvances.length > 0
+        ? Math.round(totalAdvanceEscrow / activeAdvances.length)
+        : 0;
 
     return res.json({
       bookings,
+      venues,
       metrics: {
         totalConfirmedRevenue,
         activeConfirmedCount,
         pendingCount,
         totalAdvanceEscrow,
+        averageAdvance,
       },
     });
   }
 
   const bookings = await findBookingsByUser(req.userId);
-  return res.json({ bookings });
+  const venues = await findAllVenues();
+  const activeBookings = bookings.filter(
+    (b) => b.status === "approved" || b.status === "pending",
+  );
+  const totalCommitted = activeBookings.reduce(
+    (sum, b) => sum + Number(b.total_amount_npr || 0),
+    0,
+  );
+  const escrowLocked = activeBookings.reduce(
+    (sum, b) => sum + Number(b.advance_amount_npr || 0),
+    0,
+  );
+
+  return res.json({
+    bookings,
+    venues,
+    metrics: {
+      totalCommitted,
+      activeConfirmedCount: bookings.filter((b) => b.status === "approved")
+        .length,
+      pendingCount: bookings.filter((b) => b.status === "pending").length,
+      escrowLocked,
+    },
+  });
 }
 
 export async function createVenueBooking(req, res) {

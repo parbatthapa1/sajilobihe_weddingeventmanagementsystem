@@ -37,7 +37,6 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    setUser(data.user);
     return data;
   }
 

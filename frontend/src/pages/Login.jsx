@@ -13,11 +13,15 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({
+    email: location.state?.email || "",
+    password: "",
+  });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const successMessage = location.state?.successMessage || "";
   const infoMessage = location.state?.message || "";
 
   function handleChange(e) {
@@ -59,6 +63,7 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        {successMessage && <Alert type="success">{successMessage}</Alert>}
         {infoMessage && <Alert type="info">{infoMessage}</Alert>}
         {serverError && <Alert type="error">{serverError}</Alert>}
 
