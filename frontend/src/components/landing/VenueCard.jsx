@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 import { formatNpr } from "../../utils/api";
 
@@ -28,9 +29,12 @@ export default function VenueCard({ venue, onBookClick }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-serif text-xl font-bold text-stone-900">
+        <Link
+          to={`/venues/${venue.id}`}
+          className="font-serif text-xl font-bold text-stone-900 hover:text-brand-700"
+        >
           {venue.name}
-        </h3>
+        </Link>
         <p className="mt-1 line-clamp-2 text-xs text-stone-600">
           {venue.description}
         </p>
