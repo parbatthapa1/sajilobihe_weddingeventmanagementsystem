@@ -126,7 +126,7 @@ export default function Hero({ filters, onFilterChange, onSearchSubmit, totalVen
               <input
                 id="hero-search"
                 type="text"
-                placeholder="e.g. Imperial, Durbar, Lakeside..."
+                placeholder="e.g. Swarnim, Kalashika, Lakeside..."
                 value={filters.search}
                 onChange={(e) => onFilterChange("search", e.target.value)}
                 className="mt-1 w-full bg-transparent text-sm font-semibold text-stone-900 placeholder:font-normal placeholder:text-stone-400 outline-none"

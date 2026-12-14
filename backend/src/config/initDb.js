@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import pool from "./db.js";
 import { ensureDatabase, testConnection } from "./db.js";
 import {
   createUsersTable,
@@ -51,35 +52,60 @@ async function seedInitialData() {
     });
   }
 
+  const RENAMED_VENUES = [
+    ["Imperial Banquet & Convention", seedVenues[0]],
+    ["Annapurna Royal Palace", seedVenues[1]],
+    ["Heritage Durbar Banquet", seedVenues[2]],
+    ["Yak & Yeti Grand Banquet", seedVenues[3]],
+    ["Gokarna Forest Heritage Lawn", seedVenues[4]],
+    ["Bhaktapur Royal Courtyard", seedVenues[5]],
+  ];
+
   const totalVenues = await countVenues();
   if (totalVenues === 0) {
     for (const venue of seedVenues) {
       await insertVenue({ ...venue, ownerId: owner.id });
     }
     console.log(`Seeded ${seedVenues.length} wedding venues`);
+  } else {
+    for (const [oldName, next] of RENAMED_VENUES) {
+      await pool.query(
+        `UPDATE venues
+         SET name = $1, address = $2, description = $3, catering_style = $4, highlights = $5
+         WHERE name = $6`,
+        [
+          next.name,
+          next.address,
+          next.description,
+          next.cateringStyle,
+          next.highlights,
+          oldName,
+        ],
+      );
+    }
   }
 
   const totalBookings = await countBookings();
   if (totalBookings === 0) {
     const allVenues = await findAllVenues();
-    const imperial = allVenues.find((v) => v.name.includes("Imperial")) || allVenues[0];
-    const heritage = allVenues.find((v) => v.name.includes("Heritage")) || allVenues[1] || allVenues[0];
-    const annapurna = allVenues.find((v) => v.name.includes("Annapurna")) || allVenues[2] || allVenues[0];
+    const swarnim = allVenues.find((v) => v.name.includes("Swarnim")) || allVenues[0];
+    const kalashika = allVenues.find((v) => v.name.includes("Kalashika")) || allVenues[1] || allVenues[0];
+    const chandrakala = allVenues.find((v) => v.name.includes("Chandrakala")) || allVenues[2] || allVenues[0];
 
     const samples = [
       {
         bookingCode: "SB-8921",
-        venue: imperial,
+        venue: swarnim,
         eventType: "Wedding & Reception",
         eventDate: futureDateStr(45),
         shift: "evening",
         guestCount: 900,
         status: "approved",
-        notes: "Grand Crystal Ballroom + Newari & Mughlai Feast",
+        notes: "Swarnim Crystal Ballroom + Newari & Mughlai Feast",
       },
       {
         bookingCode: "SB-8924",
-        venue: heritage,
+        venue: kalashika,
         eventType: "Vivaha Mandap Ceremony",
         eventDate: futureDateStr(52),
         shift: "day",
@@ -89,13 +115,13 @@ async function seedInitialData() {
       },
       {
         bookingCode: "SB-8930",
-        venue: annapurna,
+        venue: chandrakala,
         eventType: "Mehendi & Sangeet",
         eventDate: futureDateStr(60),
         shift: "evening",
         guestCount: 700,
         status: "approved",
-        notes: "Lakeside lawn lighting & 4 luxury guest cottages",
+        notes: "Lakeside lawn lighting & 4 luxury guest pavilions",
       },
     ];
 
