@@ -129,3 +129,51 @@ export async function insertVenue(venue) {
   );
   return result.rows[0];
 }
+
+export async function updateVenueById(id, venue) {
+  const result = await pool.query(
+    `UPDATE venues SET
+      name = $1,
+      city = $2,
+      address = $3,
+      style = $4,
+      description = $5,
+      capacity_min = $6,
+      capacity_max = $7,
+      base_price_npr = $8,
+      price_per_plate_npr = $9,
+      parking_capacity = $10,
+      catering_style = $11,
+      amenities = $12,
+      highlights = $13,
+      image_url = COALESCE(NULLIF($14, ''), image_url)
+     WHERE id = $15
+     RETURNING *`,
+    [
+      venue.name,
+      venue.city,
+      venue.address,
+      venue.style,
+      venue.description,
+      venue.capacityMin,
+      venue.capacityMax,
+      venue.basePriceNpr,
+      venue.pricePerPlateNpr,
+      venue.parkingCapacity || "150 Cars",
+      venue.cateringStyle || "Custom Wedding Buffet",
+      venue.amenities || [],
+      venue.highlights || [],
+      venue.imageUrl || "",
+      id,
+    ],
+  );
+  return result.rows[0];
+}
+
+export async function deleteVenueById(id) {
+  const result = await pool.query(
+    "DELETE FROM venues WHERE id = $1 RETURNING id, name",
+    [id],
+  );
+  return result.rows[0];
+}
