@@ -3,9 +3,9 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
-import Input from "../components/ui/Input";
 import CalendarView from "../components/dashboard/CalendarView";
 import ReceiptModal from "../components/dashboard/ReceiptModal";
+import VenueFormModal from "../components/dashboard/VenueFormModal";
 import BookingModal from "../components/landing/BookingModal";
 import { useAuth } from "../context/useAuth";
 import { apiRequest, formatNpr } from "../utils/api";
@@ -39,23 +39,9 @@ export default function Dashboard() {
   const [statusMessage, setStatusMessage] = useState("");
   const [filterTab, setFilterTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [showAddVenue, setShowAddVenue] = useState(false);
+  const [venueModal, setVenueModal] = useState({ open: false, venue: null });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [bookingModalVenue, setBookingModalVenue] = useState(null);
-
-  const [venueForm, setVenueForm] = useState({
-    name: "",
-    city: "Kathmandu",
-    address: "",
-    style: "Palace Banquets",
-    description: "",
-    capacityMin: 300,
-    capacityMax: 800,
-    basePriceNpr: 150000,
-    pricePerPlateNpr: 1400,
-    parkingCapacity: "150 Cars",
-    cateringStyle: "Newari & Continental Buffet",
-  });
 
   async function refreshDashboard() {
     setError("");
@@ -143,41 +129,18 @@ export default function Dashboard() {
     }
   }
 
-  async function handleCreateVenue(e) {
-    e.preventDefault();
+  async function handleDeleteVenue(venue) {
+    if (!window.confirm(`Delete "${venue.name}"? This will remove all associated reservations.`)) {
+      return;
+    }
     setError("");
     setStatusMessage("");
     try {
-      const data = await apiRequest("/api/venues", {
-        method: "POST",
-        body: JSON.stringify({
-          ...venueForm,
-          amenities: [
-            "In-house Catering",
-            "Bridal Suite Included",
-            "Centrally AC",
-          ],
-          highlights: ["Verified Hall", "Muhurat Ready"],
-        }),
-      });
-      setStatusMessage(`Venue "${data.venue.name}" published to Sajilobihe!`);
-      setShowAddVenue(false);
-      setVenueForm({
-        name: "",
-        city: "Kathmandu",
-        address: "",
-        style: "Palace Banquets",
-        description: "",
-        capacityMin: 300,
-        capacityMax: 800,
-        basePriceNpr: 150000,
-        pricePerPlateNpr: 1400,
-        parkingCapacity: "150 Cars",
-        cateringStyle: "Newari & Continental Buffet",
-      });
+      await apiRequest(`/api/venues/${venue.id}`, { method: "DELETE" });
+      setStatusMessage(`Venue "${venue.name}" deleted.`);
       await refreshDashboard();
     } catch (err) {
-      setError(err.message || "Failed to list venue");
+      setError(err.message || "Could not delete venue");
     }
   }
 
@@ -379,7 +342,7 @@ export default function Dashboard() {
                   variant="outline"
                   onClick={() => {
                     setActiveTab("inventories");
-                    setShowAddVenue(true);
+                    setVenueModal({ open: true, venue: null });
                   }}
                 >
                   + List New Venue
@@ -497,191 +460,83 @@ export default function Dashboard() {
           {/* Hall Inventories Tab */}
           {activeTab === "inventories" && (
             <div className="mt-6 space-y-6">
-              {isOwnerOrAdmin && showAddVenue && (
-                <Card>
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-xl font-bold text-stone-900">
-                      List a New Wedding Venue
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddVenue(false)}
-                      className="cursor-pointer text-xs font-semibold text-stone-500 hover:text-stone-900"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                  <form
-                    onSubmit={handleCreateVenue}
-                    className="mt-4 grid gap-4 sm:grid-cols-2"
-                  >
-                    <Input
-                      id="v-name"
-                      label="Venue Name"
-                      required
-                      value={venueForm.name}
-                      onChange={(e) =>
-                        setVenueForm({ ...venueForm, name: e.target.value })
-                      }
-                    />
-                    <Input
-                      id="v-city"
-                      label="City / District"
-                      required
-                      value={venueForm.city}
-                      onChange={(e) =>
-                        setVenueForm({ ...venueForm, city: e.target.value })
-                      }
-                    />
-                    <Input
-                      id="v-address"
-                      label="Full Address"
-                      required
-                      value={venueForm.address}
-                      onChange={(e) =>
-                        setVenueForm({ ...venueForm, address: e.target.value })
-                      }
-                    />
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-sm font-medium text-stone-700">
-                        Venue Style
-                      </label>
-                      <select
-                        value={venueForm.style}
-                        onChange={(e) =>
-                          setVenueForm({ ...venueForm, style: e.target.value })
-                        }
-                        className="min-h-11 rounded-lg border border-stone-300 px-3 text-sm"
-                      >
-                        <option>Palace Banquets</option>
-                        <option>Lawn &amp; Open Gardens</option>
-                        <option>Heritage Resorts</option>
-                        <option>Luxury Party Palaces</option>
-                      </select>
-                    </div>
-                    <Input
-                      id="v-cmin"
-                      type="number"
-                      label="Minimum Capacity"
-                      required
-                      value={venueForm.capacityMin}
-                      onChange={(e) =>
-                        setVenueForm({
-                          ...venueForm,
-                          capacityMin: e.target.value,
-                        })
-                      }
-                    />
-                    <Input
-                      id="v-cmax"
-                      type="number"
-                      label="Maximum Capacity"
-                      required
-                      value={venueForm.capacityMax}
-                      onChange={(e) =>
-                        setVenueForm({
-                          ...venueForm,
-                          capacityMax: e.target.value,
-                        })
-                      }
-                    />
-                    <Input
-                      id="v-base"
-                      type="number"
-                      label="Base Hall Charge (NPR)"
-                      required
-                      value={venueForm.basePriceNpr}
-                      onChange={(e) =>
-                        setVenueForm({
-                          ...venueForm,
-                          basePriceNpr: e.target.value,
-                        })
-                      }
-                    />
-                    <Input
-                      id="v-plate"
-                      type="number"
-                      label="Price Per Plate (NPR)"
-                      required
-                      value={venueForm.pricePerPlateNpr}
-                      onChange={(e) =>
-                        setVenueForm({
-                          ...venueForm,
-                          pricePerPlateNpr: e.target.value,
-                        })
-                      }
-                    />
-                    <div className="sm:col-span-2">
-                      <label className="block text-sm font-medium text-stone-700">
-                        Description
-                      </label>
-                      <textarea
-                        required
-                        rows={2}
-                        value={venueForm.description}
-                        onChange={(e) =>
-                          setVenueForm({
-                            ...venueForm,
-                            description: e.target.value,
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-lg border border-stone-300 p-3 text-sm"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <Button type="submit">Publish Venue</Button>
-                    </div>
-                  </form>
-                </Card>
-              )}
-
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {venues.map((v) => (
-                  <Card key={v.id} className="flex flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
-                          ✓ {v.badge}
-                        </span>
-                        <span className="font-bold text-stone-700">
-                          ★ {v.rating}
-                        </span>
-                      </div>
-                      <h3 className="mt-3 font-serif text-lg font-bold text-stone-900">
-                        {v.name}
-                      </h3>
-                      <p className="text-xs text-stone-500">
-                        📍 {v.address}
-                      </p>
-                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-stone-50 p-2.5 text-xs">
-                        <div>
-                          <span className="text-stone-500">Capacity:</span>{" "}
-                          <strong>
-                            {v.capacity_min}–{v.capacity_max}
-                          </strong>
+                {venues.map((v) => {
+                  const canManageVenue =
+                    user.role === "admin" ||
+                    (user.role === "owner" && v.owner_id === user.id);
+                  return (
+                    <Card key={v.id} className="flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+                            ✓ {v.badge}
+                          </span>
+                          <span className="font-bold text-stone-700">
+                            ★ {v.rating}
+                          </span>
                         </div>
-                        <div>
-                          <span className="text-stone-500">Plate:</span>{" "}
-                          <strong>{formatNpr(v.price_per_plate_npr)}</strong>
+                        <Link
+                          to={`/venues/${v.id}`}
+                          className="mt-3 block font-serif text-lg font-bold text-stone-900 hover:text-brand-700"
+                        >
+                          {v.name}
+                        </Link>
+                        <p className="text-xs text-stone-500">📍 {v.address}</p>
+                        <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-stone-50 p-2.5 text-xs">
+                          <div>
+                            <span className="text-stone-500">Capacity:</span>{" "}
+                            <strong>
+                              {v.capacity_min}–{v.capacity_max}
+                            </strong>
+                          </div>
+                          <div>
+                            <span className="text-stone-500">Plate:</span>{" "}
+                            <strong>{formatNpr(v.price_per_plate_npr)}</strong>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
-                      <span className="text-sm font-extrabold text-stone-900">
-                        {formatNpr(v.base_price_npr)}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="dark"
-                        className="min-h-9 px-3 text-xs"
-                        onClick={() => setBookingModalVenue(v)}
-                      >
-                        Reserve Slot
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                        <span className="text-sm font-extrabold text-stone-900">
+                          {formatNpr(v.base_price_npr)}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {canManageVenue && (
+                            <>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-9 px-2.5 text-xs"
+                                onClick={() =>
+                                  setVenueModal({ open: true, venue: v })
+                                }
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-9 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                onClick={() => handleDeleteVenue(v)}
+                              >
+                                Delete
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            type="button"
+                            variant="dark"
+                            className="min-h-9 px-3 text-xs"
+                            onClick={() => setBookingModalVenue(v)}
+                          >
+                            Reserve
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -915,6 +770,18 @@ export default function Dashboard() {
           )}
         </div>
       </div>
+
+      {venueModal.open && (
+        <VenueFormModal
+          initialVenue={venueModal.venue}
+          onClose={() => setVenueModal({ open: false, venue: null })}
+          onSaved={(data) => {
+            setVenueModal({ open: false, venue: null });
+            setStatusMessage(data.message || "Venue saved.");
+            refreshDashboard();
+          }}
+        />
+      )}
 
       {selectedReceipt && (
         <ReceiptModal
