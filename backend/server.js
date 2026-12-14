@@ -6,6 +6,7 @@ import authRoutes from "./src/routes/authRoutes.js";
 import venueRoutes from "./src/routes/venueRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
 import termsRoutes from "./src/routes/termsRoutes.js";
+import adminRoutes from "./src/routes/adminRoutes.js";
 
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -68,6 +69,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/terms", termsRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Error Handling Middleware
 app.use(notFound);
