@@ -42,6 +42,7 @@ export default function Dashboard() {
   const [venueModal, setVenueModal] = useState({ open: false, venue: null });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [bookingModalVenue, setBookingModalVenue] = useState(null);
+  const [adminUsers, setAdminUsers] = useState([]);
 
   async function refreshDashboard() {
     setError("");
@@ -75,6 +76,15 @@ export default function Dashboard() {
       .finally(() => {
         if (active) setLoading(false);
       });
+
+    if (user.role === "admin") {
+      apiRequest("/api/admin/users")
+        .then((data) => {
+          if (active) setAdminUsers(data.users || []);
+        })
+        .catch(() => {});
+    }
+
     return () => {
       active = false;
     };
@@ -141,6 +151,23 @@ export default function Dashboard() {
       await refreshDashboard();
     } catch (err) {
       setError(err.message || "Could not delete venue");
+    }
+  }
+
+  async function handleRoleChange(targetUserId, role) {
+    setError("");
+    setStatusMessage("");
+    try {
+      const data = await apiRequest(`/api/admin/users/${targetUserId}/role`, {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      });
+      setStatusMessage(data.message);
+      setAdminUsers((prev) =>
+        prev.map((u) => (u.id === targetUserId ? data.user : u)),
+      );
+    } catch (err) {
+      setError(err.message || "Could not update user role");
     }
   }
 
@@ -224,7 +251,11 @@ export default function Dashboard() {
                 Sajilobihe
               </p>
               <p className="text-[11px] font-bold tracking-widest text-brand-700 uppercase">
-                {isOwnerOrAdmin ? "Owner Portal" : "Client Portal"}
+                {user.role === "admin"
+                  ? "Admin Portal"
+                  : isOwnerOrAdmin
+                    ? "Owner Portal"
+                    : "Client Portal"}
               </p>
             </div>
 
@@ -256,6 +287,19 @@ export default function Dashboard() {
                   </button>
                 );
               })}
+              {user.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("rbac")}
+                  className={`cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    activeTab === "rbac"
+                      ? "bg-espresso-900 text-white shadow-xs"
+                      : "text-stone-700 hover:bg-stone-100"
+                  }`}
+                >
+                  RBAC &amp; Users
+                </button>
+              )}
             </nav>
           </div>
 
@@ -541,48 +585,156 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Account & Settings Tab */}
-          {activeTab === "settings" && (
-            <Card className="mt-6 max-w-2xl">
-              <h2 className="font-serif text-xl font-bold text-stone-900">
-                Account &amp; Compliance Profile
-              </h2>
-              <div className="mt-4 space-y-3 text-sm">
-                <div className="flex justify-between border-b border-stone-100 py-2">
-                  <span className="text-stone-500">Full Name</span>
-                  <span className="font-semibold text-stone-900">
-                    {user.name}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2">
-                  <span className="text-stone-500">Email</span>
-                  <span className="font-semibold text-stone-900">
-                    {user.email}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2">
-                  <span className="text-stone-500">Phone</span>
-                  <span className="font-semibold text-stone-900">
-                    {user.phone || "Not provided"}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-stone-100 py-2">
-                  <span className="text-stone-500">Role Access</span>
-                  <span className="font-semibold text-brand-700 capitalize">
-                    {user.role}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2">
-                  <span className="text-stone-500">Terms &amp; Conditions</span>
-                  <Link
-                    to="/terms"
-                    className="font-semibold text-emerald-700 hover:underline"
-                  >
-                    {user.terms_accepted ? "Accepted & Verified ✓" : "Review Terms"}
-                  </Link>
-                </div>
+          {/* Admin RBAC & User Management Tab */}
+          {activeTab === "rbac" && user.role === "admin" && (
+            <Card className="mt-6 overflow-hidden p-0">
+              <div className="border-b border-stone-200 px-5 py-4">
+                <h2 className="font-serif text-xl font-bold text-stone-900">
+                  Admin RBAC &amp; User Role Management
+                </h2>
+                <p className="mt-1 text-xs text-stone-600">
+                  Assign Client, Venue Owner, or Admin privileges across
+                  registered Sajilobihe accounts.
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-stone-200 bg-stone-50 text-[11px] font-bold tracking-wider text-stone-500 uppercase">
+                      <th className="px-5 py-3">ID</th>
+                      <th className="px-4 py-3">Name &amp; Contact</th>
+                      <th className="px-4 py-3">Terms Accepted</th>
+                      <th className="px-4 py-3">Current Role</th>
+                      <th className="px-5 py-3 text-right">Change Role</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {adminUsers.map((u) => (
+                      <tr key={u.id}>
+                        <td className="px-5 py-3.5 font-mono text-xs text-stone-500">
+                          #{u.id}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <p className="font-bold text-stone-900">{u.name}</p>
+                          <p className="text-xs text-stone-500">{u.email}</p>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs">
+                          {u.terms_accepted ? (
+                            <span className="font-semibold text-emerald-700">
+                              Verified ✓
+                            </span>
+                          ) : (
+                            <span className="text-stone-500">Pending</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-bold text-brand-700 capitalize">
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <select
+                            aria-label={`Change role for ${u.name}`}
+                            value={u.role}
+                            disabled={u.id === user.id}
+                            onChange={(e) =>
+                              handleRoleChange(u.id, e.target.value)
+                            }
+                            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 disabled:opacity-50"
+                          >
+                            <option value="client">Client</option>
+                            <option value="owner">Owner</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </Card>
+          )}
+
+          {/* Account & Settings Tab */}
+          {activeTab === "settings" && (
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <Card>
+                <h2 className="font-serif text-xl font-bold text-stone-900">
+                  Account &amp; Compliance Profile
+                </h2>
+                <div className="mt-4 space-y-3 text-sm">
+                  <div className="flex justify-between border-b border-stone-100 py-2">
+                    <span className="text-stone-500">Full Name</span>
+                    <span className="font-semibold text-stone-900">
+                      {user.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-b border-stone-100 py-2">
+                    <span className="text-stone-500">Email</span>
+                    <span className="font-semibold text-stone-900">
+                      {user.email}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-b border-stone-100 py-2">
+                    <span className="text-stone-500">Phone</span>
+                    <span className="font-semibold text-stone-900">
+                      {user.phone || "Not provided"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-b border-stone-100 py-2">
+                    <span className="text-stone-500">Role Access</span>
+                    <span className="font-semibold text-brand-700 capitalize">
+                      {user.role}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-2">
+                    <span className="text-stone-500">Terms &amp; Conditions</span>
+                    <Link
+                      to="/terms"
+                      className="font-semibold text-emerald-700 hover:underline"
+                    >
+                      {user.terms_accepted ? "Accepted & Verified ✓" : "Review Terms"}
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+
+              <Card>
+                <h2 className="font-serif text-xl font-bold text-stone-900">
+                  Role-Based Access Control (RBAC)
+                </h2>
+                <p className="mt-1 text-xs text-stone-600">
+                  Your current session role is{" "}
+                  <strong className="text-brand-700 uppercase">
+                    {user.role}
+                  </strong>
+                  .
+                </p>
+                <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                    <p className="font-bold text-stone-900">Client</p>
+                    <p className="mt-0.5 text-stone-600">
+                      Browse venues, lock booking slots, cancel own bookings.
+                      Blocked from Venue CRUD (`403 Forbidden`).
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                    <p className="font-bold text-stone-900">Venue Owner</p>
+                    <p className="mt-0.5 text-stone-600">
+                      Create, Edit &amp; Delete only their own venues; approve
+                      or reject reservations for their venues.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                    <p className="font-bold text-stone-900">Administrator</p>
+                    <p className="mt-0.5 text-stone-600">
+                      Full CRUD across all venues &amp; bookings, plus RBAC role
+                      assignment under `RBAC &amp; Users`.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            </div>
           )}
 
           {/* Reservation Requests / Billing Table (Overview, Requests, Billing) */}
