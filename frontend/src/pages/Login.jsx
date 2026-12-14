@@ -25,7 +25,15 @@ export default function Login() {
   const infoMessage = location.state?.message || "";
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[name];
+        return copy;
+      });
+    }
   }
 
   async function handleSubmit(e) {
@@ -95,14 +103,18 @@ export default function Login() {
         </Button>
 
         <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-600">
-          <p className="font-semibold text-stone-800">Demo Accounts:</p>
+          <p className="font-semibold text-stone-800">Demo Accounts (RBAC):</p>
           <p className="mt-1">
             Client: <span className="font-mono">pooja@sajilobihe.com</span> /{" "}
             <span className="font-mono">Client@1234</span>
           </p>
           <p>
-            Venue Owner: <span className="font-mono">owner@sajilobihe.com</span> /{" "}
+            Owner: <span className="font-mono">owner@sajilobihe.com</span> /{" "}
             <span className="font-mono">Owner@1234</span>
+          </p>
+          <p>
+            Admin: <span className="font-mono">admin@sajilobihe.com</span> /{" "}
+            <span className="font-mono">Admin@1234</span>
           </p>
         </div>
       </form>

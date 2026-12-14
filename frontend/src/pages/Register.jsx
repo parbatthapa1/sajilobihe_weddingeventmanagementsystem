@@ -5,7 +5,7 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
-import { validateRegister } from "../utils/validators";
+import { getPasswordStrength, validateRegister } from "../utils/validators";
 import { useAuth } from "../context/useAuth";
 
 export default function Register() {
@@ -25,12 +25,22 @@ export default function Register() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const strength = getPasswordStrength(form.password);
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
-    setForm({
-      ...form,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    const nextValue = type === "checkbox" ? checked : value;
+    setForm((prev) => ({
+      ...prev,
+      [name]: nextValue,
+    }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[name];
+        return copy;
+      });
+    }
   }
 
   async function handleSubmit(e) {
@@ -136,12 +146,32 @@ export default function Register() {
           id="password"
           name="password"
           label="Password"
-          placeholder="Minimum 8 characters"
+          placeholder="Min 8 chars (A-Z, a-z, 0-9)"
           autoComplete="new-password"
           value={form.password}
           onChange={handleChange}
           error={errors.password}
         />
+
+        {form.password.length > 0 && (
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs">
+            {[
+              { ok: strength.minLength, label: "8+ characters" },
+              { ok: strength.hasUpper, label: "1 uppercase (A-Z)" },
+              { ok: strength.hasLower, label: "1 lowercase (a-z)" },
+              { ok: strength.hasNumber, label: "1 number (0-9)" },
+            ].map((rule) => (
+              <span
+                key={rule.label}
+                className={`font-medium ${
+                  rule.ok ? "text-emerald-700" : "text-stone-500"
+                }`}
+              >
+                {rule.ok ? "✓" : "○"} {rule.label}
+              </span>
+            ))}
+          </div>
+        )}
 
         <PasswordInput
           id="confirmPassword"
