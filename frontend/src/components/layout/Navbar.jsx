@@ -5,9 +5,9 @@ import Button from "../ui/Button";
 import { useAuth } from "../../context/useAuth";
 
 const navItems = [
-  { label: "Explore Venues", to: "/#venues" },
-  { label: "How it Works", to: "/#how-it-works" },
-  { label: "Features", to: "/#features" },
+  { label: "Explore Venues", to: "/venues" },
+  { label: "Catering & Decor", to: "/catering" },
+  { label: "About & RBAC", to: "/about" },
   { label: "Terms & Conditions", to: "/terms" },
 ];
 
@@ -87,7 +87,11 @@ export default function Navbar() {
           {user ? (
             <>
               <Button as={Link} to="/dashboard" variant="outline" className="px-4">
-                {user.role === "owner" ? "Owner Portal" : "My Bookings"}
+                {user.role === "admin"
+                  ? "Admin Portal"
+                  : user.role === "owner"
+                    ? "Owner Portal"
+                    : "My Bookings"}
               </Button>
               <Button type="button" variant="ghost" onClick={handleLogout} className="px-3">
                 Log out
@@ -148,7 +152,11 @@ export default function Navbar() {
                     variant="outline"
                     onClick={() => setOpen(false)}
                   >
-                    {user.role === "owner" ? "Owner Portal" : "My Bookings"} ({user.name})
+                    {user.role === "admin"
+                  ? "Admin Portal"
+                  : user.role === "owner"
+                    ? "Owner Portal"
+                    : "My Bookings"} ({user.name})
                   </Button>
                   <Button type="button" variant="ghost" onClick={handleLogout}>
                     Log out

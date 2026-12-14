@@ -20,9 +20,15 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-sm">
-          <a href="/#venues" className="hover:text-amber-300">
+          <Link to="/venues" className="hover:text-amber-300">
             Explore Venues
-          </a>
+          </Link>
+          <Link to="/catering" className="hover:text-amber-300">
+            Catering &amp; Decor
+          </Link>
+          <Link to="/about" className="hover:text-amber-300">
+            About &amp; RBAC
+          </Link>
           <Link to="/login" className="hover:text-amber-300">
             Log in
           </Link>
