@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Admin-only endpoint to update a user's RBAC role"
+url: http://localhost:8000/api/admin/users/2/role
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "role": "owner"
+    }
+order: 6000

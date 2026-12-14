@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Admin-only endpoint to list all registered users and roles"
+url: http://localhost:8000/api/admin/users
+method: GET
+order: 5000

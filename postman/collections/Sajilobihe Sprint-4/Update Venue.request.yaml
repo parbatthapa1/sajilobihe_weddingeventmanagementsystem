@@ -1,0 +1,19 @@
+$kind: http-request
+description: "Update a wedding venue (Owner of venue or Admin only - RBAC enforced)"
+url: http://localhost:8000/api/venues/1
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "name": "Swarnim Mandap Mahal",
+      "city": "Kathmandu",
+      "address": "Chandra Surya Marg, Naya Baneshwor, Kathmandu",
+      "style": "Palace Banquets",
+      "description": "Flagship grand wedding banquet featuring the Swarnim Crystal Ballroom and Vivaha Mandap setup.",
+      "capacityMin": 800,
+      "capacityMax": 1500,
+      "basePriceNpr": 190000,
+      "pricePerPlateNpr": 1500
+    }
+order: 3000
