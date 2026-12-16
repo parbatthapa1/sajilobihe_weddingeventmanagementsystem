@@ -6,6 +6,12 @@ import Alert from "../components/ui/Alert";
 import CalendarView from "../components/dashboard/CalendarView";
 import ReceiptModal from "../components/dashboard/ReceiptModal";
 import VenueFormModal from "../components/dashboard/VenueFormModal";
+import {
+  BookingVenuesPanel,
+  CategoriesPanel,
+  LocationsPanel,
+  ReportsPanel,
+} from "../components/dashboard/DashboardModules";
 import BookingModal from "../components/landing/BookingModal";
 import { useAuth } from "../context/useAuth";
 import { apiRequest, formatNpr } from "../utils/api";
@@ -16,14 +22,6 @@ const STATUS_BADGE = {
   rejected: "bg-red-50 text-red-700 border-red-200",
   cancelled: "bg-slate-100 text-slate-700 border-slate-200",
 };
-
-const NAV_TABS = [
-  { id: "overview", label: "Dashboard" },
-  { id: "requests", label: "Bookings" },
-  { id: "calendar", label: "Calendar & Slots" },
-  { id: "inventories", label: "Venues" },
-  { id: "settings", label: "Profile & RBAC" },
-];
 
 export default function Dashboard() {
   const { user, loading: authLoading, logout } = useAuth();
@@ -38,6 +36,8 @@ export default function Dashboard() {
   const [statusMessage, setStatusMessage] = useState("");
   const [filterTab, setFilterTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [venueCityFilter, setVenueCityFilter] = useState("All");
+  const [venueStyleFilter, setVenueStyleFilter] = useState("All");
   const [venueViewMode, setVenueViewMode] = useState("table");
   const [venueModal, setVenueModal] = useState({ open: false, venue: null });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
@@ -109,6 +109,21 @@ export default function Dashboard() {
   }
 
   const isOwnerOrAdmin = user.role === "owner" || user.role === "admin";
+
+  const navItems = [
+    { id: "overview", label: "Dashboard" },
+    ...(user.role === "admin" ? [{ id: "rbac", label: "Users" }] : []),
+    { id: "categories", label: "Categories" },
+    { id: "inventories", label: "Venues" },
+    { id: "locations", label: "Locations" },
+    {
+      id: "requests",
+      label: isOwnerOrAdmin ? "Bookings" : "My Bookings",
+    },
+    { id: "bookingVenues", label: "Booking Venues" },
+    { id: "calendar", label: "Calendar & Slots" },
+    { id: "reports", label: "Reports" },
+  ];
 
   async function handleOwnerDecision(id, status) {
     setError("");
@@ -233,11 +248,14 @@ export default function Dashboard() {
   });
 
   const filteredVenues = venues.filter((v) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return `${v.name} ${v.city} ${v.address} ${v.style}`
-      .toLowerCase()
-      .includes(q);
+    if (venueCityFilter !== "All" && v.city !== venueCityFilter) return false;
+    if (venueStyleFilter !== "All" && v.style !== venueStyleFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const hay = `${v.name} ${v.city} ${v.address} ${v.style}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
   });
 
   const filteredUsers = adminUsers.filter((u) => {
@@ -257,7 +275,6 @@ export default function Dashboard() {
     0,
   );
 
-  // City & Style breakdown for Figma-style progress bars
   const cityCounts = venues.reduce((acc, v) => {
     acc[v.city] = (acc[v.city] || 0) + 1;
     return acc;
@@ -267,6 +284,10 @@ export default function Dashboard() {
     return acc;
   }, {});
 
+  const upcomingEvents = bookings
+    .filter((b) => b.status === "approved" || b.status === "pending")
+    .slice(0, 3);
+
   const initials = (user.name || "SB")
     .split(" ")
     .map((p) => p[0])
@@ -274,16 +295,29 @@ export default function Dashboard() {
     .join("")
     .toUpperCase();
 
+  const headerTitle = {
+    overview: `Welcome back, ${user.name}`,
+    rbac: "User Management",
+    categories: "Venue Categories",
+    inventories: "Venue Management",
+    locations: "Locations",
+    requests: isOwnerOrAdmin ? "Bookings Management" : "My Bookings",
+    bookingVenues: "Booking Venues",
+    calendar: "Master Schedule Calendar",
+    reports: "Reports & Analytics",
+    settings: "Profile & RBAC Access",
+  }[activeTab];
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
-        {/* Left Sidebar (Figma Frames 2-4) */}
+        {/* Left Sidebar (Matching Figma 8-Item Navigation + System) */}
         <aside className="flex w-full flex-col justify-between border-b border-slate-200 bg-white p-4 lg:min-h-[calc(100vh-4rem)] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
           <div>
             <div className="border-b border-slate-100 pb-3">
               <p className="text-base font-bold text-slate-900">Sajilobihe</p>
               <p className="text-xs font-medium text-brand-600 capitalize">
-                {user.role} Console
+                {user.role} Portal
               </p>
             </div>
 
@@ -292,12 +326,8 @@ export default function Dashboard() {
             </p>
 
             <nav className="mt-2 flex flex-wrap gap-1 lg:flex-col">
-              {NAV_TABS.map((tab) => {
+              {navItems.map((tab) => {
                 const active = activeTab === tab.id;
-                const label =
-                  !isOwnerOrAdmin && tab.id === "requests"
-                    ? "My Bookings"
-                    : tab.label;
                 return (
                   <button
                     key={tab.id}
@@ -309,25 +339,35 @@ export default function Dashboard() {
                         : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
-                    {label}
+                    {tab.label}
                   </button>
                 );
               })}
-
-              {user.role === "admin" && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("rbac")}
-                  className={`cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-                    activeTab === "rbac"
-                      ? "bg-brand-600 text-white"
-                      : "text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  Users &amp; RBAC
-                </button>
-              )}
             </nav>
+
+            <p className="mt-5 hidden px-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase lg:block">
+              System
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1 lg:flex-col">
+              <button
+                type="button"
+                onClick={() => setActiveTab("settings")}
+                className={`cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
+                  activeTab === "settings"
+                    ? "bg-brand-600 text-white"
+                    : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                Profile
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+              >
+                Logout
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 hidden rounded-lg border border-slate-200 bg-slate-50 p-3 lg:block">
@@ -344,22 +384,14 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-2.5">
               <Button
                 as={Link}
                 to="/venues"
                 variant="outline"
-                className="min-h-8 flex-1 px-2 text-xs"
+                className="min-h-8 w-full px-2 text-xs"
               >
-                Public Site
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleLogout}
-                className="min-h-8 px-2 text-xs text-red-600 hover:bg-red-50"
-              >
-                Logout
+                View Public Site
               </Button>
             </div>
           </div>
@@ -367,7 +399,7 @@ export default function Dashboard() {
 
         {/* Main Workspace */}
         <div className="flex-1 p-5 sm:p-6">
-          {/* Top Bar (Figma Frames 2-4) */}
+          {/* Top Utility Search Bar */}
           <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
             <input
               type="search"
@@ -388,18 +420,10 @@ export default function Dashboard() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-                {activeTab === "inventories"
-                  ? "Inventory Operations"
-                  : activeTab === "rbac"
-                    ? "Directory & Permissions"
-                    : "Operational Overview"}
+                Sajilobihe Operations
               </p>
               <h1 className="mt-0.5 text-2xl font-bold text-slate-900">
-                {activeTab === "inventories"
-                  ? "Venue Management"
-                  : activeTab === "rbac"
-                    ? "User Management"
-                    : `Welcome back, ${user.name}`}
+                {headerTitle}
               </h1>
             </div>
 
@@ -436,64 +460,105 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* KPI Cards Row (Figma Frame 3) */}
+          {/* 5-Card KPI Row (Matching Figma Frame 2 Admin Dashboard) */}
           {activeTab === "overview" && metrics && (
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <Card className="p-4">
                 <p className="text-xs font-medium text-slate-500">
-                  Listed Venues
+                  {user.role === "admin" ? "Total Users" : "Active Account"}
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                  {user.role === "admin" ? adminUsers.length || 1 : 1}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-500">Verified RBAC</p>
+              </Card>
+
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">
+                  Total Venues
                 </p>
                 <p className="mt-1.5 text-2xl font-bold text-slate-900">
                   {venues.length}
                 </p>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
-                  <div className="h-full w-3/4 rounded-full bg-brand-600" />
-                </div>
+                <p className="mt-1 text-[11px] text-slate-500">Active spaces</p>
               </Card>
 
               <Card className="p-4">
                 <p className="text-xs font-medium text-slate-500">
-                  Confirmed Bookings
+                  Total Bookings
                 </p>
                 <p className="mt-1.5 text-2xl font-bold text-slate-900">
-                  {metrics.activeConfirmedCount}
+                  {bookings.length}
                 </p>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
-                  <div className="h-full w-2/3 rounded-full bg-emerald-600" />
-                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {approvedCount} confirmed
+                </p>
+              </Card>
+
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">Regions</p>
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                  {Object.keys(cityCounts).length}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-500">Across Nepal</p>
               </Card>
 
               <Card className="p-4">
                 <p className="text-xs font-medium text-slate-500">
-                  Pending Approval
+                  {isOwnerOrAdmin ? "Revenue" : "Committed"}
                 </p>
-                <p className="mt-1.5 text-2xl font-bold text-slate-900">
-                  {metrics.pendingCount}
-                </p>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
-                  <div className="h-full w-1/3 rounded-full bg-amber-500" />
-                </div>
-              </Card>
-
-              <Card className="p-4">
-                <p className="text-xs font-medium text-slate-500">
-                  {isOwnerOrAdmin ? "Confirmed Revenue" : "Committed Budget"}
-                </p>
-                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                <p className="mt-1.5 text-xl font-bold text-slate-900">
                   {formatNpr(
                     isOwnerOrAdmin
                       ? metrics.totalConfirmedRevenue
                       : metrics.totalCommitted,
                   )}
                 </p>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
-                  <div className="h-full w-4/5 rounded-full bg-slate-700" />
-                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {pendingCount} pending
+                </p>
               </Card>
             </div>
           )}
 
-          {/* Calendar & Slots Tab */}
+          {/* New Figma Modules */}
+          {activeTab === "categories" && (
+            <CategoriesPanel
+              venues={venues}
+              onFilterByStyle={(style) => {
+                setVenueStyleFilter(style);
+                setActiveTab("inventories");
+              }}
+            />
+          )}
+
+          {activeTab === "locations" && (
+            <LocationsPanel
+              venues={venues}
+              bookings={bookings}
+              onFilterByCity={(city) => {
+                setVenueCityFilter(city);
+                setActiveTab("inventories");
+              }}
+            />
+          )}
+
+          {activeTab === "bookingVenues" && (
+            <BookingVenuesPanel
+              bookings={bookings}
+              venues={venues}
+              onOpenBookingModal={(v) => setBookingModalVenue(v)}
+            />
+          )}
+
+          {activeTab === "reports" && (
+            <ReportsPanel
+              bookings={bookings}
+              venues={venues}
+              onExportCsv={handleExportCsv}
+            />
+          )}
+
           {activeTab === "calendar" && (
             <div className="mt-5">
               <CalendarView
@@ -503,25 +568,65 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Venue Management Tab (Figma Frame 4) */}
+          {/* Venue Management Tab (Figma Frame 7) */}
           {activeTab === "inventories" && (
             <div className="mt-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
-                <div className="flex flex-wrap gap-6">
-                  <div>
-                    <span className="text-slate-500">Total Listings: </span>
+                <div className="flex flex-wrap items-center gap-4">
+                  <span>
+                    Total Listings:{" "}
                     <strong className="text-slate-900">
                       {filteredVenues.length} Venues
                     </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Gross Capacity: </span>
+                  </span>
+                  <span>
+                    Gross Capacity:{" "}
                     <strong className="text-slate-900">
                       {grossCapacity.toLocaleString()} Pax
                     </strong>
-                  </div>
+                  </span>
+                  {(venueCityFilter !== "All" ||
+                    venueStyleFilter !== "All") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVenueCityFilter("All");
+                        setVenueStyleFilter("All");
+                      }}
+                      className="cursor-pointer font-semibold text-brand-600 underline"
+                    >
+                      Clear city/category filters
+                    </button>
+                  )}
                 </div>
-                <div className="flex items-center gap-2">
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter by city"
+                    value={venueCityFilter}
+                    onChange={(e) => setVenueCityFilter(e.target.value)}
+                    className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium"
+                  >
+                    <option value="All">All Cities</option>
+                    {Object.keys(cityCounts).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filter by category"
+                    value={venueStyleFilter}
+                    onChange={(e) => setVenueStyleFilter(e.target.value)}
+                    className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium"
+                  >
+                    <option value="All">All Categories</option>
+                    {Object.keys(styleCounts).map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     type="button"
                     onClick={() => setVenueViewMode("table")}
@@ -531,7 +636,7 @@ export default function Dashboard() {
                         : "bg-slate-100 text-slate-700"
                     }`}
                   >
-                    Table View
+                    Table
                   </button>
                   <button
                     type="button"
@@ -542,7 +647,7 @@ export default function Dashboard() {
                         : "bg-slate-100 text-slate-700"
                     }`}
                   >
-                    Card View
+                    Grid
                   </button>
                 </div>
               </div>
@@ -554,9 +659,9 @@ export default function Dashboard() {
                       <thead>
                         <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                           <th className="px-4 py-3">ID</th>
-                          <th className="px-4 py-3">Venue &amp; Address</th>
+                          <th className="px-4 py-3">Venue &amp; Space</th>
                           <th className="px-4 py-3">Category</th>
-                          <th className="px-4 py-3">City</th>
+                          <th className="px-4 py-3">Location</th>
                           <th className="px-4 py-3">Pricing (NPR)</th>
                           <th className="px-4 py-3">Capacity</th>
                           <th className="px-4 py-3 text-right">Actions</th>
@@ -729,82 +834,133 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* User Management Tab (Figma Frame 2 - Admin Only) */}
+          {/* User Management Tab (Figma Frame 6 - Admin Only) */}
           {activeTab === "rbac" && user.role === "admin" && (
-            <Card className="mt-5 overflow-hidden p-0">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Registered Users &amp; Roles
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Assign Client, Owner, or Admin access levels.
-                  </p>
+            <div className="mt-5 space-y-5">
+              <Card className="overflow-hidden p-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">
+                      Registered Users &amp; Permissions
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Assign Client, Owner, or Admin access levels.
+                    </p>
+                  </div>
+                  <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                    Total Users: {filteredUsers.length}
+                  </span>
                 </div>
-                <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                  Total Users: {filteredUsers.length}
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                      <th className="px-5 py-3">User ID</th>
-                      <th className="px-4 py-3">Name &amp; Email</th>
-                      <th className="px-4 py-3">Terms Status</th>
-                      <th className="px-4 py-3">Role</th>
-                      <th className="px-5 py-3 text-right">Change Role</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50">
-                        <td className="px-5 py-3 font-mono text-xs text-slate-500">
-                          USR-{String(u.id).padStart(3, "0")}
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-slate-900">
-                            {u.name}
-                          </p>
-                          <p className="text-xs text-slate-500">{u.email}</p>
-                        </td>
-                        <td className="px-4 py-3 text-xs">
-                          <span
-                            className={`rounded px-2 py-0.5 font-medium ${
-                              u.terms_accepted
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {u.terms_accepted ? "Accepted" : "Pending"}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">
-                            {u.role}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3 text-right">
-                          <select
-                            aria-label={`Change role for ${u.name}`}
-                            value={u.role}
-                            disabled={u.id === user.id}
-                            onChange={(e) =>
-                              handleRoleChange(u.id, e.target.value)
-                            }
-                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:opacity-50"
-                          >
-                            <option value="client">Client</option>
-                            <option value="owner">Owner</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        <th className="px-5 py-3">User ID</th>
+                        <th className="px-4 py-3">Name &amp; Email</th>
+                        <th className="px-4 py-3">Terms Status</th>
+                        <th className="px-4 py-3">Role</th>
+                        <th className="px-5 py-3 text-right">Change Role</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredUsers.map((u) => (
+                        <tr key={u.id} className="hover:bg-slate-50">
+                          <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                            USR-{String(u.id).padStart(3, "0")}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-slate-900">
+                              {u.name}
+                            </p>
+                            <p className="text-xs text-slate-500">{u.email}</p>
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            <span
+                              className={`rounded px-2 py-0.5 font-medium ${
+                                u.terms_accepted
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {u.terms_accepted ? "Accepted" : "Pending"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">
+                              {u.role}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <select
+                              aria-label={`Change role for ${u.name}`}
+                              value={u.role}
+                              disabled={u.id === user.id}
+                              onChange={(e) =>
+                                handleRoleChange(u.id, e.target.value)
+                              }
+                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:opacity-50"
+                            >
+                              <option value="client">Client</option>
+                              <option value="owner">Owner</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <Card>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Role Distribution
+                  </h3>
+                  <div className="mt-3 space-y-2.5 text-xs">
+                    {["client", "owner", "admin"].map((r) => {
+                      const count = adminUsers.filter((u) => u.role === r).length;
+                      const pct = adminUsers.length
+                        ? Math.round((count / adminUsers.length) * 100)
+                        : 0;
+                      return (
+                        <div key={r}>
+                          <div className="flex justify-between font-medium text-slate-700 capitalize">
+                            <span>{r}s</span>
+                            <span>
+                              {count} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
+                            <div
+                              className="h-full rounded-full bg-brand-600"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+
+                <Card>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Security Governance
+                  </h3>
+                  <p className="mt-2 text-xs text-slate-600">
+                    JWT HTTP-only cookies and bcrypt password hashing are
+                    active across all authentication endpoints.
+                  </p>
+                  <div className="mt-3 flex justify-between text-xs font-semibold text-slate-700">
+                    <span>Terms Acceptance Compliance</span>
+                    <span>
+                      {adminUsers.filter((u) => u.terms_accepted).length} /{" "}
+                      {adminUsers.length}
+                    </span>
+                  </div>
+                </Card>
               </div>
-            </Card>
+            </div>
           )}
 
           {/* Profile & RBAC Matrix Tab */}
@@ -880,7 +1036,7 @@ export default function Dashboard() {
                     <p className="font-bold text-slate-900">Administrator</p>
                     <p className="mt-0.5 text-slate-600">
                       Full CRUD across all venues and bookings, plus user role
-                      management in Users &amp; RBAC.
+                      management in Users.
                     </p>
                   </div>
                 </div>
@@ -888,7 +1044,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Overview & Bookings Workspace (Figma Frame 3) */}
+          {/* Overview & Bookings Workspace (Figma Frame 2) */}
           {(activeTab === "overview" || activeTab === "requests") && (
             <div className="mt-5 grid gap-5 lg:grid-cols-12">
               <div
@@ -1060,12 +1216,12 @@ export default function Dashboard() {
                 </Card>
               </div>
 
-              {/* Right Column Analytics (Figma Frame 3: Categories & Locations) */}
+              {/* Right Column Breakdown & Upcoming Events (Figma Frame 2) */}
               {activeTab === "overview" && (
                 <div className="space-y-5 lg:col-span-4">
                   <Card>
                     <h3 className="text-sm font-bold text-slate-900">
-                      Venues by Category
+                      Popular Categories
                     </h3>
                     <div className="mt-3 space-y-3 text-xs">
                       {Object.entries(styleCounts).map(([style, count]) => {
@@ -1092,7 +1248,7 @@ export default function Dashboard() {
 
                   <Card>
                     <h3 className="text-sm font-bold text-slate-900">
-                      Venues by City
+                      Venues by Location
                     </h3>
                     <div className="mt-3 space-y-3 text-xs">
                       {Object.entries(cityCounts).map(([city, count]) => {
@@ -1117,6 +1273,43 @@ export default function Dashboard() {
                         );
                       })}
                     </div>
+                  </Card>
+
+                  <Card>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-900">
+                        Upcoming Events
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("calendar")}
+                        className="cursor-pointer text-xs font-semibold text-brand-600 hover:underline"
+                      >
+                        Master Calendar
+                      </button>
+                    </div>
+                    {upcomingEvents.length === 0 ? (
+                      <p className="mt-3 text-xs text-slate-500">
+                        No upcoming scheduled events.
+                      </p>
+                    ) : (
+                      <div className="mt-3 space-y-2.5 text-xs">
+                        {upcomingEvents.map((ev) => (
+                          <div
+                            key={ev.id}
+                            className="rounded-lg border border-slate-100 bg-slate-50 p-2.5"
+                          >
+                            <p className="font-semibold text-slate-900">
+                              {ev.venue_name}
+                            </p>
+                            <p className="text-slate-500">
+                              {ev.event_date_str} ({ev.shift}) | {ev.guest_count}{" "}
+                              Pax
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </Card>
                 </div>
               )}

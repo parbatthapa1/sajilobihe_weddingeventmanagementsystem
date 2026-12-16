@@ -12,10 +12,16 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const savedEmail =
+    typeof window !== "undefined"
+      ? window.localStorage.getItem("sajilobihe_saved_email") || ""
+      : "";
+
   const [form, setForm] = useState({
-    email: location.state?.email || "",
+    email: location.state?.email || savedEmail,
     password: "",
   });
+  const [rememberDevice, setRememberDevice] = useState(Boolean(savedEmail));
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -44,6 +50,11 @@ export default function Login() {
 
     setSubmitting(true);
     try {
+      if (rememberDevice) {
+        window.localStorage.setItem("sajilobihe_saved_email", form.email.trim());
+      } else {
+        window.localStorage.removeItem("sajilobihe_saved_email");
+      }
       await login({
         email: form.email.trim(),
         password: form.password,
@@ -118,6 +129,24 @@ export default function Login() {
               onChange={handleChange}
               error={errors.password}
             />
+
+            <div className="flex items-center justify-between text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={(e) => setRememberDevice(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded accent-brand-600"
+                />
+                Remember device
+              </label>
+              <Link
+                to="/terms"
+                className="font-medium text-brand-600 hover:underline"
+              >
+                Terms &amp; Policy
+              </Link>
+            </div>
 
             <Button type="submit" disabled={submitting} className="mt-1 w-full">
               {submitting ? "Signing in..." : "Sign In to Dashboard"}
