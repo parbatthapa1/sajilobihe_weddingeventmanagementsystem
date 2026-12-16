@@ -3,45 +3,48 @@ import FeatureCard from "./FeatureCard";
 
 const features = [
   {
-    title: "Centralized Venue Discovery",
+    title: "Venue Discovery",
     description:
-      "Search, filter, and compare verified banquet halls across Nepal by valley district, capacity, catering style, and transparent NPR tariffs.",
+      "Search and filter wedding venues by city, capacity, venue style, and transparent NPR pricing.",
   },
   {
-    title: "Real-Time Muhurat Calendar",
+    title: "Real-Time Slot Calendar",
     description:
-      "Live Day and Evening Vivaha shift availability prevents double-booking conflicts during peak Mangsir and Baisakh wedding seasons.",
+      "Separate Day and Evening shifts prevent overlapping bookings and double-booking conflicts.",
   },
   {
-    title: "20% Escrow Slot Lock",
+    title: "20% Advance Escrow",
     description:
-      "Instant breakdown of base rental, catering per plate, stage decor, and 13% VAT so clients can lock slots transparently.",
+      "Itemized Tariff & Tax Statement covering hall rental, per-plate catering, decor, and 13% VAT.",
   },
   {
-    title: "Role-Based Owner Portal",
+    title: "Role-Based Access",
     description:
-      "Dedicated dashboards for Clients, Venue Owners, and Admins with secure JWT HTTP-only cookies and reservation approval workflows.",
+      "Separate portals for Clients, Venue Owners, and Admins using JWT HTTP-only cookies.",
   },
 ];
 
 export default function Features() {
   return (
-    <section id="features" className="scroll-mt-16 bg-white py-16 sm:py-20">
+    <section
+      id="features"
+      className="scroll-mt-16 border-t border-slate-200 bg-white py-14"
+    >
       <Container>
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-widest text-brand-600 uppercase">
-            Platform Capabilities
+          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+            Core Features
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-stone-900 sm:text-4xl">
-            Everything your wedding venue needs
+          <h2 className="mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">
+            System Capabilities
           </h2>
-          <p className="mt-3 text-stone-600">
-            Designed to replace paper ledgers and fragmented calls with real-time
-            digital coordination for couples and venue operators.
+          <p className="mt-2 text-sm text-slate-600">
+            Built to replace paper booking logs with centralized scheduling and
+            clear booking status tracking.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
             <FeatureCard
               key={feature.title}

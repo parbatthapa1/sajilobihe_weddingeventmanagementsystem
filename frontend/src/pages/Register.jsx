@@ -5,7 +5,10 @@ import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
-import { getPasswordStrength, validateRegister } from "../utils/validators";
+import {
+  getPasswordStrength,
+  validateRegister,
+} from "../utils/validators";
 import { useAuth } from "../context/useAuth";
 
 export default function Register() {
@@ -64,7 +67,7 @@ export default function Register() {
       navigate("/login", {
         state: {
           successMessage:
-            "Account created successfully! Please log in to access your Sajilobihe dashboard.",
+            "Account created successfully. Please sign in to access your dashboard.",
           email: form.email.trim(),
         },
       });
@@ -78,11 +81,14 @@ export default function Register() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Join Sajilobihe to reserve wedding venues or list your banquet hall"
+      subtitle="Register as a Client or Venue Owner on Sajilobihe"
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-brand-700 hover:underline">
+          <Link
+            to="/login"
+            className="font-semibold text-brand-600 hover:underline"
+          >
             Log in
           </Link>
         </>
@@ -127,7 +133,7 @@ export default function Register() {
         />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="role" className="text-sm font-medium text-stone-700">
+          <label htmlFor="role" className="text-sm font-medium text-slate-700">
             Account type
           </label>
           <select
@@ -135,10 +141,10 @@ export default function Register() {
             name="role"
             value={form.role}
             onChange={handleChange}
-            className="min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-medium text-stone-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+            className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
           >
-            <option value="client">Client (Planning a Wedding / Event)</option>
-            <option value="owner">Venue Owner (Managing a Banquet Hall)</option>
+            <option value="client">Client (Planning an Event)</option>
+            <option value="owner">Venue Owner (Managing a Venue)</option>
           </select>
         </div>
 
@@ -154,7 +160,7 @@ export default function Register() {
         />
 
         {form.password.length > 0 && (
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs">
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
             {[
               { ok: strength.minLength, label: "8+ characters" },
               { ok: strength.hasUpper, label: "1 uppercase (A-Z)" },
@@ -164,10 +170,10 @@ export default function Register() {
               <span
                 key={rule.label}
                 className={`font-medium ${
-                  rule.ok ? "text-emerald-700" : "text-stone-500"
+                  rule.ok ? "text-emerald-700" : "text-slate-500"
                 }`}
               >
-                {rule.ok ? "✓" : "○"} {rule.label}
+                {rule.ok ? "[OK]" : "[ ]"} {rule.label}
               </span>
             ))}
           </div>
@@ -185,7 +191,7 @@ export default function Register() {
         />
 
         <div className="flex flex-col gap-1">
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-stone-700">
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-700">
             <input
               type="checkbox"
               name="acceptedTerms"
@@ -197,7 +203,7 @@ export default function Register() {
               I have read and agree to the{" "}
               <Link
                 to="/terms"
-                className="font-semibold text-brand-700 underline hover:text-brand-900"
+                className="font-semibold text-brand-600 underline"
               >
                 Terms and Conditions
               </Link>
@@ -205,7 +211,7 @@ export default function Register() {
             </span>
           </label>
           {errors.acceptedTerms && (
-            <p className="text-sm text-red-600">{errors.acceptedTerms}</p>
+            <p className="text-xs text-red-600">{errors.acceptedTerms}</p>
           )}
         </div>
 

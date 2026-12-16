@@ -39,7 +39,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
       : ["In-house Catering", "Bridal Suite Included", "Centrally AC"],
     highlights: Array.isArray(initialVenue?.highlights)
       ? initialVenue.highlights.join(", ")
-      : "Verified Hall, Muhurat Ready",
+      : "Verified Hall, Event Ready",
     imageUrl: initialVenue?.image_url || "",
   });
 
@@ -100,26 +100,26 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-stone-200 bg-[#faf7f2] px-6 py-4">
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div>
-            <p className="text-[11px] font-bold tracking-wider text-brand-700 uppercase">
-              {isEditing ? "Update Venue Listing" : "Create Venue Listing"}
+            <p className="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">
+              {isEditing ? "Edit Venue" : "Add New Venue"}
             </p>
-            <h2 className="font-serif text-xl font-bold text-stone-900">
-              {isEditing ? initialVenue.name : "Publish New Wedding Venue"}
+            <h2 className="text-lg font-bold text-slate-900">
+              {isEditing ? initialVenue.name : "Create Wedding Venue Listing"}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-200"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
-            ✕ Close
+            Close
           </button>
         </div>
 
@@ -154,7 +154,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="vf-style"
-              className="text-sm font-medium text-stone-700"
+              className="text-sm font-medium text-slate-700"
             >
               Venue Style
             </label>
@@ -162,7 +162,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
               id="vf-style"
               value={form.style}
               onChange={(e) => setForm({ ...form, style: e.target.value })}
-              className="min-h-11 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none focus:border-brand-600"
+              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-brand-600"
             >
               {STYLES.map((s) => (
                 <option key={s} value={s}>
@@ -233,7 +233,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
           </div>
 
           <div className="sm:col-span-2">
-            <p className="text-sm font-medium text-stone-700">Amenities</p>
+            <p className="text-sm font-medium text-slate-700">Amenities</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {AMENITY_OPTIONS.map((a) => {
                 const checked = form.amenities.includes(a);
@@ -242,13 +242,12 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
                     key={a}
                     type="button"
                     onClick={() => toggleAmenity(a)}
-                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${
+                    className={`cursor-pointer rounded-md border px-3 py-1 text-xs font-medium ${
                       checked
                         ? "border-brand-600 bg-brand-600 text-white"
-                        : "border-stone-200 bg-stone-50 text-stone-700"
+                        : "border-slate-200 bg-slate-50 text-slate-700"
                     }`}
                   >
-                    {checked ? "✓ " : ""}
                     {a}
                   </button>
                 );
@@ -259,7 +258,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
           <div className="sm:col-span-2">
             <label
               htmlFor="vf-desc"
-              className="block text-sm font-medium text-stone-700"
+              className="block text-sm font-medium text-slate-700"
             >
               Description
             </label>
@@ -271,7 +270,7 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
               }
-              className="mt-1.5 w-full rounded-lg border border-stone-300 p-3 text-sm outline-none focus:border-brand-600"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-brand-600"
             />
           </div>
 

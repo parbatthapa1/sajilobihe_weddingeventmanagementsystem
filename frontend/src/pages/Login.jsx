@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
@@ -58,66 +57,126 @@ export default function Login() {
   }
 
   return (
-    <AuthCard
-      title="Welcome back"
-      subtitle="Log in to manage your Sajilobihe wedding bookings or venue portal"
-      footer={
-        <>
-          New to Sajilobihe?{" "}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
-            Create an account
-          </Link>
-        </>
-      }
-    >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {successMessage && <Alert type="success">{successMessage}</Alert>}
-        {infoMessage && <Alert type="info">{infoMessage}</Alert>}
-        {serverError && <Alert type="error">{serverError}</Alert>}
+    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-8 px-4">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-12">
+        {/* Left Form Panel (Figma Frame 1) */}
+        <div className="p-6 sm:p-10 lg:col-span-5">
+          <div className="mb-6">
+            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+              Sajilobihe Console
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold text-slate-900">
+              Welcome back
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Sign in to manage wedding venues, bookings, and schedules.
+            </p>
+          </div>
 
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          label="Email"
-          placeholder="you@example.com"
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          error={errors.email}
-        />
+          <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            <p className="font-semibold text-slate-800">
+              Demo Access Credentials
+            </p>
+            <p className="mt-1">
+              Client: <span className="font-mono">pooja@sajilobihe.com</span> /{" "}
+              <span className="font-mono">Client@1234</span>
+            </p>
+            <p>
+              Owner: <span className="font-mono">owner@sajilobihe.com</span> /{" "}
+              <span className="font-mono">Owner@1234</span>
+            </p>
+            <p>
+              Admin: <span className="font-mono">admin@sajilobihe.com</span> /{" "}
+              <span className="font-mono">Admin@1234</span>
+            </p>
+          </div>
 
-        <PasswordInput
-          id="password"
-          name="password"
-          label="Password"
-          placeholder="Enter your password"
-          autoComplete="current-password"
-          value={form.password}
-          onChange={handleChange}
-          error={errors.password}
-        />
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+            {successMessage && <Alert type="success">{successMessage}</Alert>}
+            {infoMessage && <Alert type="info">{infoMessage}</Alert>}
+            {serverError && <Alert type="error">{serverError}</Alert>}
 
-        <Button type="submit" disabled={submitting} className="mt-1 w-full">
-          {submitting ? "Logging in..." : "Log in"}
-        </Button>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              label="Email Address"
+              placeholder="you@example.com"
+              autoComplete="email"
+              value={form.email}
+              onChange={handleChange}
+              error={errors.email}
+            />
 
-        <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-600">
-          <p className="font-semibold text-stone-800">Demo Accounts (RBAC):</p>
-          <p className="mt-1">
-            Client: <span className="font-mono">pooja@sajilobihe.com</span> /{" "}
-            <span className="font-mono">Client@1234</span>
-          </p>
-          <p>
-            Owner: <span className="font-mono">owner@sajilobihe.com</span> /{" "}
-            <span className="font-mono">Owner@1234</span>
-          </p>
-          <p>
-            Admin: <span className="font-mono">admin@sajilobihe.com</span> /{" "}
-            <span className="font-mono">Admin@1234</span>
+            <PasswordInput
+              id="password"
+              name="password"
+              label="Password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              value={form.password}
+              onChange={handleChange}
+              error={errors.password}
+            />
+
+            <Button type="submit" disabled={submitting} className="mt-1 w-full">
+              {submitting ? "Signing in..." : "Sign In to Dashboard"}
+            </Button>
+          </form>
+
+          <p className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
+            New to Sajilobihe?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-brand-600 hover:underline"
+            >
+              Create an account
+            </Link>
           </p>
         </div>
-      </form>
-    </AuthCard>
+
+        {/* Right Showcase Panel (Figma Frame 1) */}
+        <div className="relative hidden flex-col justify-between bg-slate-900 p-8 text-white lg:col-span-7 lg:flex">
+          <img
+            src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80"
+            alt="Wedding Banquet Hall"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
+          />
+          <div className="relative z-10 flex justify-end">
+            <span className="rounded-md bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
+              Nepal Venue Network Active
+            </span>
+          </div>
+
+          <div className="relative z-10 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-xs">
+                Verified Nepal Venues
+              </span>
+              <span className="rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-xs">
+                Role-Based Access Control
+              </span>
+              <span className="rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-xs">
+                Conflict-Free Slots
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-white p-5 text-slate-900">
+              <p className="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">
+                Operations Overview
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                &ldquo;Centralized venue scheduling, transparent NPR tariff
+                quotes, and real-time Day/Evening availability for Clients,
+                Venue Owners, and Admins.&rdquo;
+              </p>
+              <p className="mt-2 text-xs font-semibold text-slate-500">
+                Sajilobihe — Event Venue Management System
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

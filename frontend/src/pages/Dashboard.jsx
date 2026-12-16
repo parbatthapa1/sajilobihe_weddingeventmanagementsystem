@@ -11,19 +11,18 @@ import { useAuth } from "../context/useAuth";
 import { apiRequest, formatNpr } from "../utils/api";
 
 const STATUS_BADGE = {
-  pending: "bg-amber-100 text-amber-800 border-amber-200",
-  approved: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  rejected: "bg-red-100 text-red-700 border-red-200",
-  cancelled: "bg-stone-200 text-stone-700 border-stone-300",
+  pending: "bg-amber-50 text-amber-800 border-amber-200",
+  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  rejected: "bg-red-50 text-red-700 border-red-200",
+  cancelled: "bg-slate-100 text-slate-700 border-slate-200",
 };
 
 const NAV_TABS = [
-  { id: "overview", label: "Overview & Metrics" },
-  { id: "requests", label: "Reservation Requests" },
+  { id: "overview", label: "Dashboard" },
+  { id: "requests", label: "Bookings" },
   { id: "calendar", label: "Calendar & Slots" },
-  { id: "inventories", label: "Hall Inventories" },
-  { id: "billing", label: "Billing & Payouts" },
-  { id: "settings", label: "Account & Settings" },
+  { id: "inventories", label: "Venues" },
+  { id: "settings", label: "Profile & RBAC" },
 ];
 
 export default function Dashboard() {
@@ -39,6 +38,7 @@ export default function Dashboard() {
   const [statusMessage, setStatusMessage] = useState("");
   const [filterTab, setFilterTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [venueViewMode, setVenueViewMode] = useState("table");
   const [venueModal, setVenueModal] = useState({ open: false, venue: null });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [bookingModalVenue, setBookingModalVenue] = useState(null);
@@ -92,7 +92,7 @@ export default function Dashboard() {
 
   if (authLoading) {
     return (
-      <div className="py-20 text-center text-sm text-stone-600">
+      <div className="py-20 text-center text-sm text-slate-600">
         Checking session...
       </div>
     );
@@ -140,7 +140,11 @@ export default function Dashboard() {
   }
 
   async function handleDeleteVenue(venue) {
-    if (!window.confirm(`Delete "${venue.name}"? This will remove all associated reservations.`)) {
+    if (
+      !window.confirm(
+        `Delete "${venue.name}"? This will remove all associated reservations.`,
+      )
+    ) {
       return;
     }
     setError("");
@@ -199,7 +203,7 @@ export default function Dashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `sajilobihe-audit-${new Date().toISOString().split("T")[0]}.csv`;
+    link.download = `sajilobihe-report-${new Date().toISOString().split("T")[0]}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -221,10 +225,25 @@ export default function Dashboard() {
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const hay = `${b.booking_code} ${b.venue_name} ${b.client_name || ""} ${b.event_type}`.toLowerCase();
+      const hay =
+        `${b.booking_code} ${b.venue_name} ${b.client_name || ""} ${b.event_type}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
+  });
+
+  const filteredVenues = venues.filter((v) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return `${v.name} ${v.city} ${v.address} ${v.style}`
+      .toLowerCase()
+      .includes(q);
+  });
+
+  const filteredUsers = adminUsers.filter((u) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(q);
   });
 
   const pendingCount = bookings.filter((b) => b.status === "pending").length;
@@ -232,6 +251,21 @@ export default function Dashboard() {
   const closedCount = bookings.filter(
     (b) => b.status === "rejected" || b.status === "cancelled",
   ).length;
+
+  const grossCapacity = venues.reduce(
+    (sum, v) => sum + Number(v.capacity_max || 0),
+    0,
+  );
+
+  // City & Style breakdown for Figma-style progress bars
+  const cityCounts = venues.reduce((acc, v) => {
+    acc[v.city] = (acc[v.city] || 0) + 1;
+    return acc;
+  }, {});
+  const styleCounts = venues.reduce((acc, v) => {
+    acc[v.style] = (acc[v.style] || 0) + 1;
+    return acc;
+  }, {});
 
   const initials = (user.name || "SB")
     .split(" ")
@@ -241,26 +275,20 @@ export default function Dashboard() {
     .toUpperCase();
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#f6f3ee]">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
       <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
-        {/* Left Portal Sidebar (Matching PDF Figure 3) */}
-        <aside className="flex w-full flex-col justify-between border-b border-stone-200 bg-white p-5 lg:min-h-[calc(100vh-4rem)] lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
+        {/* Left Sidebar (Figma Frames 2-4) */}
+        <aside className="flex w-full flex-col justify-between border-b border-slate-200 bg-white p-4 lg:min-h-[calc(100vh-4rem)] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
           <div>
-            <div className="border-b border-stone-100 pb-4">
-              <p className="font-serif text-xl font-bold text-stone-900">
-                Sajilobihe
-              </p>
-              <p className="text-[11px] font-bold tracking-widest text-brand-700 uppercase">
-                {user.role === "admin"
-                  ? "Admin Portal"
-                  : isOwnerOrAdmin
-                    ? "Owner Portal"
-                    : "Client Portal"}
+            <div className="border-b border-slate-100 pb-3">
+              <p className="text-base font-bold text-slate-900">Sajilobihe</p>
+              <p className="text-xs font-medium text-brand-600 capitalize">
+                {user.role} Console
               </p>
             </div>
 
-            <p className="mt-5 px-2 text-[10px] font-bold tracking-widest text-stone-400 uppercase">
-              {isOwnerOrAdmin ? "Venue Management" : "Wedding Planning"}
+            <p className="mt-4 px-2 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+              Navigation
             </p>
 
             <nav className="mt-2 flex flex-wrap gap-1 lg:flex-col">
@@ -268,371 +296,495 @@ export default function Dashboard() {
                 const active = activeTab === tab.id;
                 const label =
                   !isOwnerOrAdmin && tab.id === "requests"
-                    ? "My Reservations"
-                    : !isOwnerOrAdmin && tab.id === "inventories"
-                      ? "Verified Venues"
-                      : tab.label;
+                    ? "My Bookings"
+                    : tab.label;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                       active
-                        ? "bg-espresso-900 text-white shadow-xs"
-                        : "text-stone-700 hover:bg-stone-100"
+                        ? "bg-brand-600 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {label}
                   </button>
                 );
               })}
+
               {user.role === "admin" && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("rbac")}
-                  className={`cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                     activeTab === "rbac"
-                      ? "bg-espresso-900 text-white shadow-xs"
-                      : "text-stone-700 hover:bg-stone-100"
+                      ? "bg-brand-600 text-white"
+                      : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  RBAC &amp; Users
+                  Users &amp; RBAC
                 </button>
               )}
             </nav>
           </div>
 
-          <div className="mt-6 hidden rounded-2xl border border-stone-200 bg-[#faf7f2] p-3.5 lg:block">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-espresso-900 text-xs font-bold text-amber-300">
+          <div className="mt-6 hidden rounded-lg border border-slate-200 bg-slate-50 p-3 lg:block">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-stone-900">
+                <p className="truncate text-xs font-bold text-slate-900">
                   {user.name}
                 </p>
-                <p className="truncate text-xs text-stone-500 capitalize">
-                  {user.role === "owner"
-                    ? venues[0]?.name || "Venue Host"
-                    : "Verified Client"}
+                <p className="truncate text-[11px] text-slate-500 capitalize">
+                  {user.role}
                 </p>
               </div>
             </div>
             <div className="mt-3 flex gap-2">
               <Button
                 as={Link}
-                to="/"
+                to="/venues"
                 variant="outline"
-                className="min-h-9 flex-1 px-2 text-xs"
+                className="min-h-8 flex-1 px-2 text-xs"
               >
-                Client View
+                Public Site
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 onClick={handleLogout}
-                className="min-h-9 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                className="min-h-8 px-2 text-xs text-red-600 hover:bg-red-50"
               >
-                Log out
+                Logout
               </Button>
             </div>
           </div>
         </aside>
 
-        {/* Main Command Workspace */}
-        <div className="flex-1 p-5 sm:p-8">
-          {/* Top Status Strip */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                Wedding Season Live · Mangsir &amp; Baisakh
+        {/* Main Workspace */}
+        <div className="flex-1 p-5 sm:p-6">
+          {/* Top Bar (Figma Frames 2-4) */}
+          <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
+            <input
+              type="search"
+              placeholder="Search venues, bookings, or users..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-brand-600 focus:bg-white sm:max-w-sm"
+            />
+            <div className="flex items-center justify-between gap-3 text-xs text-slate-600 sm:justify-end">
+              <span className="rounded bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 capitalize">
+                Role: {user.role}
               </span>
-            </div>
-            <div className="flex items-center gap-4 text-stone-600">
-              <span>Admin Desk: +977 1 4429900</span>
-              <Link
-                to="/"
-                className="font-semibold text-brand-700 hover:underline"
-              >
-                Explore Public Site →
-              </Link>
+              <span className="font-medium text-slate-700">{user.name}</span>
             </div>
           </div>
 
-          {/* Hub Title Banner (Matching PDF Figure 3) */}
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          {/* Page Header */}
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[11px] font-bold tracking-wider text-brand-700 uppercase">
-                Venue Hub · Kathmandu Valley · Active Season: Mangsir Wedding Rush
+              <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+                {activeTab === "inventories"
+                  ? "Inventory Operations"
+                  : activeTab === "rbac"
+                    ? "Directory & Permissions"
+                    : "Operational Overview"}
               </p>
-              <h1 className="mt-1 font-serif text-3xl font-bold text-stone-900">
-                {isOwnerOrAdmin
-                  ? venues[0]?.name || "Banquet & Convention Command"
-                  : "My Wedding Venue Command"}
+              <h1 className="mt-0.5 text-2xl font-bold text-slate-900">
+                {activeTab === "inventories"
+                  ? "Venue Management"
+                  : activeTab === "rbac"
+                    ? "User Management"
+                    : `Welcome back, ${user.name}`}
               </h1>
-              <p className="mt-1 text-sm text-stone-600">
-                {isOwnerOrAdmin
-                  ? "Central administrative command for wedding slots, catering inventory & escrow advances."
-                  : "Track your Muhurat slot locks, itemized NPR tariffs, and 20% advance escrow deposits."}
-              </p>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {isOwnerOrAdmin ? (
                 <Button
                   type="button"
-                  variant="outline"
                   onClick={() => {
                     setActiveTab("inventories");
                     setVenueModal({ open: true, venue: null });
                   }}
                 >
-                  + List New Venue
+                  + Add New Venue
                 </Button>
               ) : (
-                <Button as={Link} to="/#venues" variant="outline">
-                  + Book Another Venue
+                <Button as={Link} to="/venues">
+                  + New Booking
                 </Button>
               )}
-              <Button type="button" onClick={handleExportCsv}>
-                Export Audit Report
+              <Button type="button" variant="outline" onClick={handleExportCsv}>
+                Export CSV
               </Button>
             </div>
           </div>
 
           {error && (
-            <div className="mt-5">
+            <div className="mt-4">
               <Alert type="error">{error}</Alert>
             </div>
           )}
           {statusMessage && (
-            <div className="mt-5">
+            <div className="mt-4">
               <Alert type="success">{statusMessage}</Alert>
             </div>
           )}
 
-          {/* 4 KPI Metric Cards (Overview & Billing) */}
-          {(activeTab === "overview" || activeTab === "billing") && metrics && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Card className="p-5">
-                <p className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                  {isOwnerOrAdmin
-                    ? "Total Seasonal Revenue"
-                    : "Total Committed Budget"}
+          {/* KPI Cards Row (Figma Frame 3) */}
+          {activeTab === "overview" && metrics && (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">
+                  Listed Venues
                 </p>
-                <p className="mt-2 font-serif text-2xl font-bold text-stone-900">
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                  {venues.length}
+                </p>
+                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
+                  <div className="h-full w-3/4 rounded-full bg-brand-600" />
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">
+                  Confirmed Bookings
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                  {metrics.activeConfirmedCount}
+                </p>
+                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
+                  <div className="h-full w-2/3 rounded-full bg-emerald-600" />
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">
+                  Pending Approval
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
+                  {metrics.pendingCount}
+                </p>
+                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
+                  <div className="h-full w-1/3 rounded-full bg-amber-500" />
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <p className="text-xs font-medium text-slate-500">
+                  {isOwnerOrAdmin ? "Confirmed Revenue" : "Committed Budget"}
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-slate-900">
                   {formatNpr(
                     isOwnerOrAdmin
                       ? metrics.totalConfirmedRevenue
                       : metrics.totalCommitted,
                   )}
                 </p>
-                <p className="mt-2 text-xs font-semibold text-emerald-700">
-                  ↑ Verified NPR Gross Commitment
-                </p>
-              </Card>
-
-              <Card className="p-5">
-                <p className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                  Active Confirmed Bookings
-                </p>
-                <p className="mt-2 font-serif text-2xl font-bold text-stone-900">
-                  {metrics.activeConfirmedCount} Dates Locked
-                </p>
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
-                  <div
-                    className="h-full rounded-full bg-espresso-900"
-                    style={{
-                      width: `${Math.min(100, Math.max(20, metrics.activeConfirmedCount * 25))}%`,
-                    }}
-                  />
+                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100">
+                  <div className="h-full w-4/5 rounded-full bg-slate-700" />
                 </div>
-              </Card>
-
-              <Card className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                    Pending Reservations
-                  </p>
-                  {metrics.pendingCount > 0 && (
-                    <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
-                      Action Required
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2 font-serif text-2xl font-bold text-stone-900">
-                  {metrics.pendingCount} Inquiries
-                </p>
-                <p className="mt-2 text-xs text-amber-800">
-                  Sahit Dates Rush · Review promptly
-                </p>
-              </Card>
-
-              <Card className="p-5">
-                <p className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                  {isOwnerOrAdmin
-                    ? "Average Advance Collected"
-                    : "Escrow Advance Locked"}
-                </p>
-                <p className="mt-2 font-serif text-2xl font-bold text-stone-900">
-                  {formatNpr(
-                    isOwnerOrAdmin
-                      ? metrics.averageAdvance
-                      : metrics.escrowLocked,
-                  )}
-                </p>
-                <p className="mt-2 text-xs font-semibold text-emerald-700">
-                  Sajilobihe Escrow 100% Guaranteed
-                </p>
               </Card>
             </div>
           )}
 
           {/* Calendar & Slots Tab */}
           {activeTab === "calendar" && (
-            <div className="mt-6">
+            <div className="mt-5">
               <CalendarView
                 venues={venues}
-                bookings={bookings}
                 onBookVenue={(v) => setBookingModalVenue(v)}
               />
             </div>
           )}
 
-          {/* Hall Inventories Tab */}
+          {/* Venue Management Tab (Figma Frame 4) */}
           {activeTab === "inventories" && (
-            <div className="mt-6 space-y-6">
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {venues.map((v) => {
-                  const canManageVenue =
-                    user.role === "admin" ||
-                    (user.role === "owner" && v.owner_id === user.id);
-                  return (
-                    <Card key={v.id} className="flex flex-col justify-between p-5">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
-                            ✓ {v.badge}
-                          </span>
-                          <span className="font-bold text-stone-700">
-                            ★ {v.rating}
-                          </span>
-                        </div>
-                        <Link
-                          to={`/venues/${v.id}`}
-                          className="mt-3 block font-serif text-lg font-bold text-stone-900 hover:text-brand-700"
-                        >
-                          {v.name}
-                        </Link>
-                        <p className="text-xs text-stone-500">📍 {v.address}</p>
-                        <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-stone-50 p-2.5 text-xs">
-                          <div>
-                            <span className="text-stone-500">Capacity:</span>{" "}
-                            <strong>
-                              {v.capacity_min}–{v.capacity_max}
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-stone-500">Plate:</span>{" "}
-                            <strong>{formatNpr(v.price_per_plate_npr)}</strong>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
-                        <span className="text-sm font-extrabold text-stone-900">
-                          {formatNpr(v.base_price_npr)}
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {canManageVenue && (
-                            <>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="min-h-9 px-2.5 text-xs"
-                                onClick={() =>
-                                  setVenueModal({ open: true, venue: v })
-                                }
-                              >
-                                Edit
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="min-h-9 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
-                                onClick={() => handleDeleteVenue(v)}
-                              >
-                                Delete
-                              </Button>
-                            </>
-                          )}
-                          <Button
-                            type="button"
-                            variant="dark"
-                            className="min-h-9 px-3 text-xs"
-                            onClick={() => setBookingModalVenue(v)}
-                          >
-                            Reserve
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
+            <div className="mt-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+                <div className="flex flex-wrap gap-6">
+                  <div>
+                    <span className="text-slate-500">Total Listings: </span>
+                    <strong className="text-slate-900">
+                      {filteredVenues.length} Venues
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Gross Capacity: </span>
+                    <strong className="text-slate-900">
+                      {grossCapacity.toLocaleString()} Pax
+                    </strong>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVenueViewMode("table")}
+                    className={`cursor-pointer rounded px-2.5 py-1 font-medium ${
+                      venueViewMode === "table"
+                        ? "bg-brand-600 text-white"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    Table View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVenueViewMode("grid")}
+                    className={`cursor-pointer rounded px-2.5 py-1 font-medium ${
+                      venueViewMode === "grid"
+                        ? "bg-brand-600 text-white"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    Card View
+                  </button>
+                </div>
               </div>
+
+              {venueViewMode === "table" ? (
+                <Card className="overflow-hidden p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                          <th className="px-4 py-3">ID</th>
+                          <th className="px-4 py-3">Venue &amp; Address</th>
+                          <th className="px-4 py-3">Category</th>
+                          <th className="px-4 py-3">City</th>
+                          <th className="px-4 py-3">Pricing (NPR)</th>
+                          <th className="px-4 py-3">Capacity</th>
+                          <th className="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {filteredVenues.map((v) => {
+                          const canManageVenue =
+                            user.role === "admin" ||
+                            (user.role === "owner" && v.owner_id === user.id);
+                          return (
+                            <tr key={v.id} className="hover:bg-slate-50">
+                              <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                                #VEN-{String(v.id).padStart(2, "0")}
+                              </td>
+                              <td className="px-4 py-3">
+                                <Link
+                                  to={`/venues/${v.id}`}
+                                  className="font-semibold text-slate-900 hover:text-brand-600"
+                                >
+                                  {v.name}
+                                </Link>
+                                <p className="text-xs text-slate-500">
+                                  {v.address}
+                                </p>
+                              </td>
+                              <td className="px-4 py-3 text-xs">
+                                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                                  {v.style}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-xs text-slate-700">
+                                {v.city}
+                              </td>
+                              <td className="px-4 py-3 text-xs">
+                                <p className="font-semibold text-slate-900">
+                                  {formatNpr(v.base_price_npr)}
+                                </p>
+                                <p className="text-slate-500">
+                                  {formatNpr(v.price_per_plate_npr)} / plate
+                                </p>
+                              </td>
+                              <td className="px-4 py-3 text-xs font-medium text-slate-700">
+                                {v.capacity_min} - {v.capacity_max} Pax
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                <div className="flex justify-end gap-1.5">
+                                  {canManageVenue && (
+                                    <>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="min-h-8 px-2.5 text-xs"
+                                        onClick={() =>
+                                          setVenueModal({ open: true, venue: v })
+                                        }
+                                      >
+                                        Edit
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="min-h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                        onClick={() => handleDeleteVenue(v)}
+                                      >
+                                        Delete
+                                      </Button>
+                                    </>
+                                  )}
+                                  <Button
+                                    type="button"
+                                    className="min-h-8 px-2.5 text-xs"
+                                    onClick={() => setBookingModalVenue(v)}
+                                  >
+                                    Book
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredVenues.map((v) => {
+                    const canManageVenue =
+                      user.role === "admin" ||
+                      (user.role === "owner" && v.owner_id === user.id);
+                    return (
+                      <Card
+                        key={v.id}
+                        className="flex flex-col justify-between p-4"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="rounded bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
+                              {v.badge}
+                            </span>
+                            <span className="font-semibold text-slate-700">
+                              Rating {v.rating}
+                            </span>
+                          </div>
+                          <Link
+                            to={`/venues/${v.id}`}
+                            className="mt-2.5 block text-base font-bold text-slate-900 hover:text-brand-600"
+                          >
+                            {v.name}
+                          </Link>
+                          <p className="text-xs text-slate-500">{v.address}</p>
+                          <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2 text-xs">
+                            <div>
+                              <span className="text-slate-500">Capacity: </span>
+                              <strong>
+                                {v.capacity_min}-{v.capacity_max}
+                              </strong>
+                            </div>
+                            <div>
+                              <span className="text-slate-500">Plate: </span>
+                              <strong>
+                                {formatNpr(v.price_per_plate_npr)}
+                              </strong>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                          <span className="text-sm font-bold text-slate-900">
+                            {formatNpr(v.base_price_npr)}
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {canManageVenue && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="min-h-8 px-2.5 text-xs"
+                                  onClick={() =>
+                                    setVenueModal({ open: true, venue: v })
+                                  }
+                                >
+                                  Edit
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="min-h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                  onClick={() => handleDeleteVenue(v)}
+                                >
+                                  Delete
+                                </Button>
+                              </>
+                            )}
+                            <Button
+                              type="button"
+                              className="min-h-8 px-2.5 text-xs"
+                              onClick={() => setBookingModalVenue(v)}
+                            >
+                              Book
+                            </Button>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
-          {/* Admin RBAC & User Management Tab */}
+          {/* User Management Tab (Figma Frame 2 - Admin Only) */}
           {activeTab === "rbac" && user.role === "admin" && (
-            <Card className="mt-6 overflow-hidden p-0">
-              <div className="border-b border-stone-200 px-5 py-4">
-                <h2 className="font-serif text-xl font-bold text-stone-900">
-                  Admin RBAC &amp; User Role Management
-                </h2>
-                <p className="mt-1 text-xs text-stone-600">
-                  Assign Client, Venue Owner, or Admin privileges across
-                  registered Sajilobihe accounts.
-                </p>
+            <Card className="mt-5 overflow-hidden p-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Registered Users &amp; Roles
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Assign Client, Owner, or Admin access levels.
+                  </p>
+                </div>
+                <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                  Total Users: {filteredUsers.length}
+                </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-stone-200 bg-stone-50 text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                      <th className="px-5 py-3">ID</th>
-                      <th className="px-4 py-3">Name &amp; Contact</th>
-                      <th className="px-4 py-3">Terms Accepted</th>
-                      <th className="px-4 py-3">Current Role</th>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                      <th className="px-5 py-3">User ID</th>
+                      <th className="px-4 py-3">Name &amp; Email</th>
+                      <th className="px-4 py-3">Terms Status</th>
+                      <th className="px-4 py-3">Role</th>
                       <th className="px-5 py-3 text-right">Change Role</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {adminUsers.map((u) => (
-                      <tr key={u.id}>
-                        <td className="px-5 py-3.5 font-mono text-xs text-stone-500">
-                          #{u.id}
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredUsers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50">
+                        <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                          USR-{String(u.id).padStart(3, "0")}
                         </td>
-                        <td className="px-4 py-3.5">
-                          <p className="font-bold text-stone-900">{u.name}</p>
-                          <p className="text-xs text-stone-500">{u.email}</p>
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-slate-900">
+                            {u.name}
+                          </p>
+                          <p className="text-xs text-slate-500">{u.email}</p>
                         </td>
-                        <td className="px-4 py-3.5 text-xs">
-                          {u.terms_accepted ? (
-                            <span className="font-semibold text-emerald-700">
-                              Verified ✓
-                            </span>
-                          ) : (
-                            <span className="text-stone-500">Pending</span>
-                          )}
+                        <td className="px-4 py-3 text-xs">
+                          <span
+                            className={`rounded px-2 py-0.5 font-medium ${
+                              u.terms_accepted
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {u.terms_accepted ? "Accepted" : "Pending"}
+                          </span>
                         </td>
-                        <td className="px-4 py-3.5">
-                          <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-bold text-brand-700 capitalize">
+                        <td className="px-4 py-3">
+                          <span className="rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">
                             {u.role}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-5 py-3 text-right">
                           <select
                             aria-label={`Change role for ${u.name}`}
                             value={u.role}
@@ -640,7 +792,7 @@ export default function Dashboard() {
                             onChange={(e) =>
                               handleRoleChange(u.id, e.target.value)
                             }
-                            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 disabled:opacity-50"
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:opacity-50"
                           >
                             <option value="client">Client</option>
                             <option value="owner">Owner</option>
@@ -655,81 +807,80 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {/* Account & Settings Tab */}
+          {/* Profile & RBAC Matrix Tab */}
           {activeTab === "settings" && (
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
               <Card>
-                <h2 className="font-serif text-xl font-bold text-stone-900">
-                  Account &amp; Compliance Profile
+                <h2 className="text-base font-bold text-slate-900">
+                  Account Profile
                 </h2>
-                <div className="mt-4 space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-stone-100 py-2">
-                    <span className="text-stone-500">Full Name</span>
-                    <span className="font-semibold text-stone-900">
+                <div className="mt-4 space-y-2.5 text-sm">
+                  <div className="flex justify-between border-b border-slate-100 py-2">
+                    <span className="text-slate-500">Full Name</span>
+                    <span className="font-semibold text-slate-900">
                       {user.name}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-stone-100 py-2">
-                    <span className="text-stone-500">Email</span>
-                    <span className="font-semibold text-stone-900">
+                  <div className="flex justify-between border-b border-slate-100 py-2">
+                    <span className="text-slate-500">Email</span>
+                    <span className="font-semibold text-slate-900">
                       {user.email}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-stone-100 py-2">
-                    <span className="text-stone-500">Phone</span>
-                    <span className="font-semibold text-stone-900">
+                  <div className="flex justify-between border-b border-slate-100 py-2">
+                    <span className="text-slate-500">Phone</span>
+                    <span className="font-semibold text-slate-900">
                       {user.phone || "Not provided"}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-stone-100 py-2">
-                    <span className="text-stone-500">Role Access</span>
-                    <span className="font-semibold text-brand-700 capitalize">
+                  <div className="flex justify-between border-b border-slate-100 py-2">
+                    <span className="text-slate-500">Role Access</span>
+                    <span className="font-semibold text-brand-600 capitalize">
                       {user.role}
                     </span>
                   </div>
                   <div className="flex justify-between py-2">
-                    <span className="text-stone-500">Terms &amp; Conditions</span>
+                    <span className="text-slate-500">Terms &amp; Conditions</span>
                     <Link
                       to="/terms"
                       className="font-semibold text-emerald-700 hover:underline"
                     >
-                      {user.terms_accepted ? "Accepted & Verified ✓" : "Review Terms"}
+                      {user.terms_accepted ? "Accepted" : "Review Terms"}
                     </Link>
                   </div>
                 </div>
               </Card>
 
               <Card>
-                <h2 className="font-serif text-xl font-bold text-stone-900">
+                <h2 className="text-base font-bold text-slate-900">
                   Role-Based Access Control (RBAC)
                 </h2>
-                <p className="mt-1 text-xs text-stone-600">
-                  Your current session role is{" "}
-                  <strong className="text-brand-700 uppercase">
+                <p className="mt-1 text-xs text-slate-600">
+                  Active role:{" "}
+                  <strong className="text-brand-600 uppercase">
                     {user.role}
                   </strong>
-                  .
                 </p>
                 <div className="mt-4 space-y-2.5 text-xs">
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-                    <p className="font-bold text-stone-900">Client</p>
-                    <p className="mt-0.5 text-stone-600">
-                      Browse venues, lock booking slots, cancel own bookings.
-                      Blocked from Venue CRUD (`403 Forbidden`).
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="font-bold text-slate-900">Client</p>
+                    <p className="mt-0.5 text-slate-600">
+                      Browse venues, book slots, cancel own pending requests.
+                      Blocked from Venue CRUD (HTTP 403).
                     </p>
                   </div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-                    <p className="font-bold text-stone-900">Venue Owner</p>
-                    <p className="mt-0.5 text-stone-600">
-                      Create, Edit &amp; Delete only their own venues; approve
-                      or reject reservations for their venues.
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="font-bold text-slate-900">Venue Owner</p>
+                    <p className="mt-0.5 text-slate-600">
+                      Create, edit, and delete only their own venues; approve or
+                      reject reservations for their venues.
                     </p>
                   </div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-                    <p className="font-bold text-stone-900">Administrator</p>
-                    <p className="mt-0.5 text-stone-600">
-                      Full CRUD across all venues &amp; bookings, plus RBAC role
-                      assignment under `RBAC &amp; Users`.
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <p className="font-bold text-slate-900">Administrator</p>
+                    <p className="mt-0.5 text-slate-600">
+                      Full CRUD across all venues and bookings, plus user role
+                      management in Users &amp; RBAC.
                     </p>
                   </div>
                 </div>
@@ -737,188 +888,239 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Reservation Requests / Billing Table (Overview, Requests, Billing) */}
-          {(activeTab === "overview" ||
-            activeTab === "requests" ||
-            activeTab === "billing") && (
-            <Card className="mt-6 overflow-hidden p-0">
-              <div className="flex flex-col justify-between gap-3 border-b border-stone-200 bg-white px-5 py-4 lg:flex-row lg:items-center">
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { id: "all", label: `All Requests (${bookings.length})` },
-                    { id: "pending", label: `Pending Action (${pendingCount})` },
-                    { id: "approved", label: `Approved (${approvedCount})` },
-                    { id: "closed", label: `Closed (${closedCount})` },
-                  ].map((pill) => (
-                    <button
-                      key={pill.id}
-                      type="button"
-                      onClick={() => setFilterTab(pill.id)}
-                      className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                        filterTab === pill.id
-                          ? "bg-espresso-900 text-white"
-                          : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  ))}
-                </div>
+          {/* Overview & Bookings Workspace (Figma Frame 3) */}
+          {(activeTab === "overview" || activeTab === "requests") && (
+            <div className="mt-5 grid gap-5 lg:grid-cols-12">
+              <div
+                className={
+                  activeTab === "overview" ? "lg:col-span-8" : "lg:col-span-12"
+                }
+              >
+                <Card className="overflow-hidden p-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+                    <h2 className="text-base font-bold text-slate-900">
+                      {isOwnerOrAdmin ? "Recent Bookings" : "My Bookings"}
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[
+                        { id: "all", label: `All (${bookings.length})` },
+                        { id: "pending", label: `Pending (${pendingCount})` },
+                        {
+                          id: "approved",
+                          label: `Confirmed (${approvedCount})`,
+                        },
+                        { id: "closed", label: `Closed (${closedCount})` },
+                      ].map((pill) => (
+                        <button
+                          key={pill.id}
+                          type="button"
+                          onClick={() => setFilterTab(pill.id)}
+                          className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                            filterTab === pill.id
+                              ? "bg-brand-600 text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          {pill.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-                <input
-                  type="search"
-                  placeholder="Search by Booking ID, Venue, or Client..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="min-h-10 w-full rounded-lg border border-stone-300 px-3 text-xs outline-none focus:border-brand-600 lg:w-72"
-                />
+                  {loading ? (
+                    <p className="py-10 text-center text-sm text-slate-500">
+                      Loading bookings...
+                    </p>
+                  ) : filteredBookings.length === 0 ? (
+                    <div className="py-10 text-center text-sm text-slate-500">
+                      No bookings found.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                            <th className="px-4 py-2.5">Booking ID</th>
+                            <th className="px-4 py-2.5">
+                              {isOwnerOrAdmin ? "Client / Venue" : "Venue"}
+                            </th>
+                            <th className="px-4 py-2.5">Date &amp; Shift</th>
+                            <th className="px-4 py-2.5">Amount</th>
+                            <th className="px-4 py-2.5">Status</th>
+                            <th className="px-4 py-2.5 text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredBookings.map((b) => (
+                            <tr key={b.id} className="hover:bg-slate-50">
+                              <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700">
+                                #{b.booking_code}
+                              </td>
+                              <td className="px-4 py-3">
+                                {isOwnerOrAdmin ? (
+                                  <>
+                                    <p className="font-semibold text-slate-900">
+                                      {b.client_name || "Client"}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                      {b.venue_name}
+                                    </p>
+                                  </>
+                                ) : (
+                                  <>
+                                    <p className="font-semibold text-slate-900">
+                                      {b.venue_name}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                      {b.event_type} ({b.guest_count} pax)
+                                    </p>
+                                  </>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 text-xs">
+                                <p className="font-semibold text-slate-900">
+                                  {b.event_date_str}
+                                </p>
+                                <p className="text-slate-500 capitalize">
+                                  {b.shift} shift
+                                </p>
+                              </td>
+                              <td className="px-4 py-3 text-xs">
+                                <p className="font-semibold text-slate-900">
+                                  {formatNpr(b.total_amount_npr)}
+                                </p>
+                                <p className="text-slate-500">
+                                  Adv: {formatNpr(b.advance_amount_npr)}
+                                </p>
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-block rounded border px-2 py-0.5 text-xs font-semibold capitalize ${
+                                    STATUS_BADGE[b.status] ||
+                                    "bg-slate-100 text-slate-700"
+                                  }`}
+                                >
+                                  {b.status}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                <div className="flex justify-end gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedReceipt(b)}
+                                    className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                  >
+                                    Receipt
+                                  </button>
+
+                                  {isOwnerOrAdmin && b.status === "pending" && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleOwnerDecision(b.id, "approved")
+                                        }
+                                        className="cursor-pointer rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                                      >
+                                        Approve
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleOwnerDecision(b.id, "rejected")
+                                        }
+                                        className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                      >
+                                        Reject
+                                      </button>
+                                    </>
+                                  )}
+
+                                  {!isOwnerOrAdmin &&
+                                    (b.status === "pending" ||
+                                      b.status === "approved") && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleCancelBooking(b.id)
+                                        }
+                                        className="cursor-pointer rounded border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                      >
+                                        Cancel
+                                      </button>
+                                    )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
               </div>
 
-              {loading ? (
-                <p className="py-12 text-center text-sm text-stone-500">
-                  Loading reservations...
-                </p>
-              ) : filteredBookings.length === 0 ? (
-                <div className="py-12 text-center">
-                  <p className="text-sm text-stone-600">
-                    No reservations match the current filter.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 bg-stone-50 text-[11px] font-bold tracking-wider text-stone-500 uppercase">
-                        <th className="px-5 py-3">Request ID</th>
-                        <th className="px-4 py-3">
-                          {isOwnerOrAdmin ? "Client & Contact" : "Wedding Venue"}
-                        </th>
-                        <th className="px-4 py-3">Event &amp; Capacity</th>
-                        <th className="px-4 py-3">Date &amp; Slot</th>
-                        <th className="px-4 py-3">Bill &amp; Escrow Deposit</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-5 py-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-100">
-                      {filteredBookings.map((b) => (
-                        <tr key={b.id} className="hover:bg-stone-50/70">
-                          <td className="px-5 py-4 font-mono text-xs font-bold text-stone-700">
-                            #{b.booking_code}
-                          </td>
-                          <td className="px-4 py-4">
-                            {isOwnerOrAdmin ? (
-                              <>
-                                <p className="font-bold text-stone-900">
-                                  {b.client_name || "Client"}
-                                </p>
-                                <p className="text-xs text-stone-500">
-                                  {b.client_phone || b.client_email}
-                                </p>
-                                <p className="text-[11px] font-medium text-brand-700">
-                                  {b.venue_name}
-                                </p>
-                              </>
-                            ) : (
-                              <>
-                                <p className="font-bold text-stone-900">
-                                  {b.venue_name}
-                                </p>
-                                <p className="text-xs text-stone-500">
-                                  {b.venue_city}
-                                </p>
-                              </>
-                            )}
-                          </td>
-                          <td className="px-4 py-4">
-                            <p className="font-semibold text-stone-900">
-                              {b.event_type}
-                            </p>
-                            <p className="text-xs text-stone-500">
-                              {b.guest_count} pax
-                            </p>
-                          </td>
-                          <td className="px-4 py-4">
-                            <p className="font-bold text-stone-900">
-                              {b.event_date_str}
-                            </p>
-                            <p className="text-xs text-stone-500 capitalize">
-                              {b.shift === "evening"
-                                ? "Evening Shift (4:00 PM - 11:00 PM)"
-                                : "Day Shift (8:00 AM - 3:00 PM)"}
-                            </p>
-                          </td>
-                          <td className="px-4 py-4">
-                            <p className="font-bold text-stone-900">
-                              {formatNpr(b.total_amount_npr)}
-                            </p>
-                            <p className="text-xs font-medium text-emerald-700">
-                              Advance: {formatNpr(b.advance_amount_npr)} (20%)
-                            </p>
-                          </td>
-                          <td className="px-4 py-4">
-                            <span
-                              className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${
-                                STATUS_BADGE[b.status] ||
-                                "bg-stone-100 text-stone-700"
-                              }`}
-                            >
-                              {b.status}
-                            </span>
-                          </td>
-                          <td className="px-5 py-4 text-right">
-                            <div className="flex justify-end gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedReceipt(b)}
-                                className="cursor-pointer rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100"
-                              >
-                                Receipt
-                              </button>
-
-                              {isOwnerOrAdmin && b.status === "pending" && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleOwnerDecision(b.id, "approved")
-                                    }
-                                    className="cursor-pointer rounded-lg bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                                  >
-                                    Approve
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleOwnerDecision(b.id, "rejected")
-                                    }
-                                    className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                                  >
-                                    Reject
-                                  </button>
-                                </>
-                              )}
-
-                              {!isOwnerOrAdmin &&
-                                (b.status === "pending" ||
-                                  b.status === "approved") && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCancelBooking(b.id)}
-                                    className="cursor-pointer rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100"
-                                  >
-                                    Cancel
-                                  </button>
-                                )}
+              {/* Right Column Analytics (Figma Frame 3: Categories & Locations) */}
+              {activeTab === "overview" && (
+                <div className="space-y-5 lg:col-span-4">
+                  <Card>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Venues by Category
+                    </h3>
+                    <div className="mt-3 space-y-3 text-xs">
+                      {Object.entries(styleCounts).map(([style, count]) => {
+                        const pct = venues.length
+                          ? Math.round((count / venues.length) * 100)
+                          : 0;
+                        return (
+                          <div key={style}>
+                            <div className="flex justify-between font-medium text-slate-700">
+                              <span>{style}</span>
+                              <span>{pct}%</span>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-brand-600"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Card>
+
+                  <Card>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Venues by City
+                    </h3>
+                    <div className="mt-3 space-y-3 text-xs">
+                      {Object.entries(cityCounts).map(([city, count]) => {
+                        const pct = venues.length
+                          ? Math.round((count / venues.length) * 100)
+                          : 0;
+                        return (
+                          <div key={city}>
+                            <div className="flex justify-between font-medium text-slate-700">
+                              <span>{city}</span>
+                              <span>
+                                {count} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-slate-700"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Card>
                 </div>
               )}
-            </Card>
+            </div>
           )}
         </div>
       </div>
