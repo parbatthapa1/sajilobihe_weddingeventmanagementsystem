@@ -84,24 +84,6 @@ export default function Login() {
             </p>
           </div>
 
-          <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-            <p className="font-semibold text-slate-800">
-              Demo Access Credentials
-            </p>
-            <p className="mt-1">
-              Client: <span className="font-mono">pooja@sajilobihe.com</span> /{" "}
-              <span className="font-mono">Client@1234</span>
-            </p>
-            <p>
-              Owner: <span className="font-mono">owner@sajilobihe.com</span> /{" "}
-              <span className="font-mono">Owner@1234</span>
-            </p>
-            <p>
-              Admin: <span className="font-mono">admin@sajilobihe.com</span> /{" "}
-              <span className="font-mono">Admin@1234</span>
-            </p>
-          </div>
-
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {successMessage && <Alert type="success">{successMessage}</Alert>}
             {infoMessage && <Alert type="info">{infoMessage}</Alert>}
