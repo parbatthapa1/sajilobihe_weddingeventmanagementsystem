@@ -13,8 +13,8 @@ export function validateRegister(body) {
     return "Name, email and password are required";
   }
 
-  if (name.trim().length < 2) {
-    return "Name must be at least 2 characters";
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    return "Name must be between 2 and 100 characters";
   }
 
   if (!EMAIL_REGEX.test(email.trim())) {
@@ -37,6 +37,10 @@ export function validateRegister(body) {
 
   if (password.length > 72) {
     return "Password must be at most 72 characters";
+  }
+
+  if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    return "Password must include uppercase, lowercase, and a number";
   }
 
   if (confirmPassword !== undefined && confirmPassword !== password) {

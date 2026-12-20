@@ -7,37 +7,43 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="border-t border-stone-200 bg-espresso-900 py-10 text-stone-300"
+      className="border-t border-slate-200 bg-white py-8 text-slate-600"
     >
-      <Container className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <Container className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-serif text-lg font-bold text-white">
+          <p className="text-base font-bold text-slate-900">
             Sajilobihe — Wedding Event &amp; Venue Management System
           </p>
-          <p className="mt-1 text-sm text-stone-400">
-            Kathmandu Valley Desk: +977 1 4410982 · Verified Banquet &amp; Palace Halls
+          <p className="mt-1 text-xs text-slate-500">
+            Support Desk: +977 1 4410982 | Kathmandu, Nepal
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-sm">
-          <a href="/#venues" className="hover:text-amber-300">
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <Link to="/venues" className="hover:text-brand-600">
             Explore Venues
-          </a>
-          <Link to="/login" className="hover:text-amber-300">
+          </Link>
+          <Link to="/catering" className="hover:text-brand-600">
+            Catering &amp; Decor
+          </Link>
+          <Link to="/about" className="hover:text-brand-600">
+            About &amp; RBAC
+          </Link>
+          <Link to="/login" className="hover:text-brand-600">
             Log in
           </Link>
-          <Link to="/register" className="hover:text-amber-300">
+          <Link to="/register" className="hover:text-brand-600">
             Register
           </Link>
-          <Link to="/terms" className="font-medium text-amber-300 hover:text-amber-200">
+          <Link to="/terms" className="font-medium text-brand-600 hover:underline">
             Terms &amp; Conditions
           </Link>
         </div>
       </Container>
 
-      <Container className="mt-6 border-t border-white/10 pt-5 text-center text-xs text-stone-400 sm:flex sm:justify-between sm:text-left">
-        <p>Guaranteed by Sajilobihe Escrow Protection · Nepal</p>
-        <p className="mt-2 sm:mt-0">&copy; {year} Sajilobihe. All rights reserved.</p>
+      <Container className="mt-5 border-t border-slate-100 pt-4 text-center text-xs text-slate-500 sm:flex sm:justify-between sm:text-left">
+        <p>ST5007CEM Web Development Project</p>
+        <p className="mt-1 sm:mt-0">&copy; {year} Sajilobihe. All rights reserved.</p>
       </Container>
     </footer>
   );

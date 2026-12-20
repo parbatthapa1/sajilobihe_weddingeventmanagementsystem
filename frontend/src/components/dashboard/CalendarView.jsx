@@ -42,7 +42,11 @@ export default function CalendarView({ venues = [], onBookVenue }) {
   }, [activeVenue?.id]);
 
   const now = new Date();
-  const displayDate = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+  const displayDate = new Date(
+    now.getFullYear(),
+    now.getMonth() + monthOffset,
+    1,
+  );
   const year = displayDate.getFullYear();
   const month = displayDate.getMonth();
   const monthLabel = displayDate.toLocaleString("en-US", {
@@ -60,38 +64,31 @@ export default function CalendarView({ venues = [], onBookVenue }) {
   }
 
   const cells = [];
-  for (let i = 0; i < firstDay; i++) {
-    cells.push(null);
-  }
-  for (let day = 1; day <= daysInMonth; day++) {
-    cells.push(day);
-  }
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let day = 1; day <= daysInMonth; day++) cells.push(day);
 
   function badgeClass(status) {
-    if (status === "approved") {
-      return "bg-red-100 text-red-800 border-red-200";
-    }
-    if (status === "pending") {
-      return "bg-amber-100 text-amber-800 border-amber-200";
-    }
-    return "bg-emerald-800 text-white border-emerald-900";
+    if (status === "approved") return "bg-red-50 text-red-700 border-red-200";
+    if (status === "pending")
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    return "bg-emerald-50 text-emerald-700 border-emerald-200";
   }
 
   function statusText(status) {
-    if (status === "approved") return "Sold";
+    if (status === "approved") return "Booked";
     if (status === "pending") return "Hold";
     return "Open";
   }
 
   return (
     <Card>
-      <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-4 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 lg:flex-row lg:items-center">
         <div>
-          <p className="text-[11px] font-bold tracking-wider text-brand-700 uppercase">
-            Auspicious Wedding Muhurat Calibrated
+          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+            Schedule Calendar
           </p>
-          <h2 className="mt-0.5 font-serif text-xl font-bold text-stone-900">
-            Real-Time Calendar &amp; Shift Availability
+          <h2 className="mt-0.5 text-lg font-bold text-slate-900">
+            Venue Slot Availability
           </h2>
         </div>
 
@@ -101,7 +98,7 @@ export default function CalendarView({ venues = [], onBookVenue }) {
               aria-label="Select venue for calendar"
               value={activeVenue?.id || ""}
               onChange={(e) => setSelectedVenueId(e.target.value)}
-              className="min-h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 outline-none focus:border-brand-600"
+              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-brand-600"
             >
               {venues.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -111,55 +108,50 @@ export default function CalendarView({ venues = [], onBookVenue }) {
             </select>
           )}
 
-          <div className="flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1">
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1">
             <button
               type="button"
               onClick={() => setMonthOffset((m) => m - 1)}
-              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-stone-700 hover:bg-white"
+              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-slate-700 hover:bg-white"
             >
-              &lt;
+              Prev
             </button>
-            <span className="min-w-32 text-center text-xs font-bold text-stone-900">
+            <span className="min-w-28 text-center text-xs font-semibold text-slate-900">
               {monthLabel}
             </span>
             <button
               type="button"
               onClick={() => setMonthOffset((m) => m + 1)}
-              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-stone-700 hover:bg-white"
+              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-slate-700 hover:bg-white"
             >
-              &gt;
+              Next
             </button>
           </div>
         </div>
       </div>
 
-      {/* Availability Key (Matching PDF Figure 2) */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="font-semibold text-stone-600">Availability Key:</span>
-          <span className="inline-flex items-center gap-1.5 text-stone-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-800" />
-            Open Available
+          <span className="font-semibold text-slate-600">Legend:</span>
+          <span className="inline-flex items-center gap-1.5 text-slate-700">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+            Open
           </span>
-          <span className="inline-flex items-center gap-1.5 text-stone-700">
+          <span className="inline-flex items-center gap-1.5 text-slate-700">
             <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
-            Locked / Reserved
+            Booked
           </span>
-          <span className="inline-flex items-center gap-1.5 text-stone-700">
+          <span className="inline-flex items-center gap-1.5 text-slate-700">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-            Under 24h Escrow Hold
+            Pending Hold
           </span>
         </div>
-        {loading && (
-          <span className="text-xs font-medium text-stone-500">
-            Syncing slots...
-          </span>
-        )}
+        {loading && <span className="text-xs text-slate-500">Loading...</span>}
       </div>
 
       <div className="mt-4 overflow-x-auto">
         <div className="min-w-[640px]">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold tracking-wider text-stone-500">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold tracking-wider text-slate-500">
             {WEEKDAYS.map((w) => (
               <div key={w} className="py-1.5">
                 {w}
@@ -173,7 +165,7 @@ export default function CalendarView({ venues = [], onBookVenue }) {
                 return (
                   <div
                     key={`empty-${idx}`}
-                    className="h-20 rounded-xl bg-stone-50/50"
+                    className="h-20 rounded-lg bg-slate-50"
                   />
                 );
               }
@@ -186,28 +178,28 @@ export default function CalendarView({ venues = [], onBookVenue }) {
               return (
                 <div
                   key={dateStr}
-                  className={`flex h-20 flex-col justify-between rounded-xl border p-2 ${
+                  className={`flex h-20 flex-col justify-between rounded-lg border p-2 ${
                     isPast
-                      ? "border-stone-100 bg-stone-50 opacity-50"
-                      : "border-stone-200 bg-white hover:border-brand-300"
+                      ? "border-slate-100 bg-slate-50 opacity-50"
+                      : "border-slate-200 bg-white"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-stone-800">
+                    <span className="text-xs font-semibold text-slate-800">
                       {day}
                     </span>
                     {!isPast && activeVenue && onBookVenue && (
                       <button
                         type="button"
                         onClick={() => onBookVenue(activeVenue)}
-                        className="cursor-pointer text-[10px] font-semibold text-brand-700 hover:underline"
+                        className="cursor-pointer text-[10px] font-semibold text-brand-600 hover:underline"
                       >
                         Book
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-1 text-[10px] font-semibold">
+                  <div className="space-y-1 text-[10px] font-medium">
                     <div
                       className={`rounded border px-1.5 py-0.5 ${badgeClass(dayStatus)}`}
                     >

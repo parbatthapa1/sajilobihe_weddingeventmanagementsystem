@@ -66,7 +66,7 @@ export default function BookingModal({ venue, onClose }) {
 
     if (!user) {
       navigate("/login", {
-        state: { message: "Please log in to lock a wedding venue slot." },
+        state: { message: "Please log in to book a wedding venue slot." },
       });
       return;
     }
@@ -87,7 +87,7 @@ export default function BookingModal({ venue, onClose }) {
         }),
       });
       setSuccess(
-        `Reservation ${data.booking.booking_code} submitted! View it in your Dashboard.`,
+        `Reservation ${data.booking.booking_code} submitted. View it in your Dashboard.`,
       );
       setBookedSlots((prev) => [
         ...prev,
@@ -102,41 +102,37 @@ export default function BookingModal({ venue, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-stone-200 bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-stone-200 bg-[#faf7f2] px-6 py-4">
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div>
-            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-              ✓ {venue.badge}
+            <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+              {venue.badge}
             </span>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900">
+            <h2 className="mt-1 text-xl font-bold text-slate-900">
               {venue.name}
             </h2>
-            <p className="text-xs text-stone-600">
-              📍 {venue.address} · Capacity {venue.capacity_min}–
+            <p className="text-xs text-slate-600">
+              {venue.address} | Capacity {venue.capacity_min} -{" "}
               {venue.capacity_max} guests
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold text-stone-600 hover:bg-stone-200"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
-            ✕ Close
+            Close
           </button>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="grid gap-6 p-6 lg:grid-cols-5"
-        >
-          {/* Left: Slot & Event Configuration */}
+        <form onSubmit={handleSubmit} className="grid gap-6 p-6 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-3">
-            <h3 className="font-serif text-lg font-bold text-stone-900">
-              1. Select Muhurat Date &amp; Shift
+            <h3 className="text-base font-bold text-slate-900">
+              1. Select Date &amp; Shift
             </h3>
 
             {error && <Alert type="error">{error}</Alert>}
@@ -144,7 +140,7 @@ export default function BookingModal({ venue, onClose }) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-stone-700">
+                <label className="block text-sm font-medium text-slate-700">
                   Event Date
                 </label>
                 <input
@@ -153,22 +149,22 @@ export default function BookingModal({ venue, onClose }) {
                   min={new Date().toISOString().split("T")[0]}
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-stone-300 px-3 text-sm outline-none focus:border-brand-600"
+                  className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-brand-600"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-stone-700">
+                <label className="block text-sm font-medium text-slate-700">
                   Session Shift
                 </label>
                 <select
                   value={shift}
                   onChange={(e) => setShift(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-stone-300 px-3 text-sm outline-none focus:border-brand-600"
+                  className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-brand-600"
                 >
-                  <option value="day">Day / Morning (8:00 AM – 3:00 PM)</option>
+                  <option value="day">Day / Morning (8:00 AM - 3:00 PM)</option>
                   <option value="evening">
-                    Evening Vivaha (4:00 PM – 11:00 PM)
+                    Evening (4:00 PM - 11:00 PM)
                   </option>
                 </select>
               </div>
@@ -176,20 +172,20 @@ export default function BookingModal({ venue, onClose }) {
 
             {isSlotTaken && (
               <Alert type="error">
-                This date and shift is already locked/pending. Please choose
-                another date or shift.
+                This date and shift is already booked or pending. Choose another
+                date or shift.
               </Alert>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-stone-700">
+                <label className="block text-sm font-medium text-slate-700">
                   Event Type
                 </label>
                 <select
                   value={eventType}
                   onChange={(e) => setEventType(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-stone-300 px-3 text-sm outline-none focus:border-brand-600"
+                  className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-brand-600"
                 >
                   <option>Wedding &amp; Reception</option>
                   <option>Vivaha Mandap Ceremony</option>
@@ -199,7 +195,7 @@ export default function BookingModal({ venue, onClose }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-stone-700">
+                <label className="block text-sm font-medium text-slate-700">
                   Estimated Guests (Max {venue.capacity_max})
                 </label>
                 <input
@@ -208,17 +204,17 @@ export default function BookingModal({ venue, onClose }) {
                   max={venue.capacity_max}
                   value={guestCount}
                   onChange={(e) => setGuestCount(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-lg border border-stone-300 px-3 text-sm outline-none focus:border-brand-600"
+                  className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-brand-600"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-4">
-              <p className="text-xs font-bold tracking-wider text-stone-500 uppercase">
-                Optional Venue Packages
+            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                Optional Packages
               </p>
               <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 text-stone-800">
+                <span className="flex items-center gap-2 text-slate-800">
                   <input
                     type="checkbox"
                     checked={includeCatering}
@@ -227,13 +223,13 @@ export default function BookingModal({ venue, onClose }) {
                   />
                   {venue.catering_style}
                 </span>
-                <span className="font-semibold text-stone-700">
+                <span className="font-semibold text-slate-700">
                   {formatNpr(venue.price_per_plate_npr)} / plate
                 </span>
               </label>
 
               <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 text-stone-800">
+                <span className="flex items-center gap-2 text-slate-800">
                   <input
                     type="checkbox"
                     checked={includeDecor}
@@ -242,37 +238,37 @@ export default function BookingModal({ venue, onClose }) {
                   />
                   Mandap &amp; Stage Decor Package
                 </span>
-                <span className="font-semibold text-stone-700">
+                <span className="font-semibold text-slate-700">
                   {formatNpr(DECOR_FEE)}
                 </span>
               </label>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-stone-700">
-                Special Notes for Venue Liaison
+              <label className="block text-sm font-medium text-slate-700">
+                Special Notes
               </label>
               <textarea
                 rows={2}
-                placeholder="e.g. Pure Veg Samay Baji counter, Barat welcome band..."
+                placeholder="Any catering or seating preferences..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-stone-300 p-3 text-sm outline-none focus:border-brand-600"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 p-2.5 text-sm outline-none focus:border-brand-600"
               />
             </div>
 
             {bookedSlots.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-                <p className="text-xs font-bold text-amber-900">
-                  Upcoming Locked / Pending Slots for this Venue:
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <p className="text-xs font-semibold text-amber-900">
+                  Upcoming Booked / Pending Slots:
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {bookedSlots.slice(0, 8).map((slot, idx) => (
                     <span
                       key={`${slot.event_date}-${slot.shift}-${idx}`}
-                      className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-stone-700 ring-1 ring-amber-200"
+                      className="rounded border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700"
                     >
-                      {slot.event_date} ({slot.shift}) · {slot.status}
+                      {slot.event_date} ({slot.shift}) - {slot.status}
                     </span>
                   ))}
                 </div>
@@ -280,74 +276,62 @@ export default function BookingModal({ venue, onClose }) {
             )}
           </div>
 
-          {/* Right: Tariff & Tax Statement (Matching PDF Figure 2) */}
-          <div className="flex flex-col rounded-2xl border border-stone-200 bg-[#faf7f2] p-5 lg:col-span-2">
+          <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-5 lg:col-span-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-stone-900">
-                Tariff &amp; Tax Statement
+              <h3 className="text-base font-bold text-slate-900">
+                Tariff &amp; Tax Summary
               </h3>
-              <span className="text-[11px] font-semibold text-stone-500">
-                Rates in NPR
-              </span>
+              <span className="text-xs text-slate-500">NPR</span>
             </div>
 
-            <div className="mt-4 space-y-2.5 text-sm">
-              <div className="flex justify-between text-stone-700">
+            <div className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between text-slate-700">
                 <span>
-                  Base Hall Rental ({shift === "evening" ? "Evening" : "Day"})
+                  Base Hall ({shift === "evening" ? "Evening" : "Day"})
                 </span>
-                <span className="font-semibold text-stone-900">
+                <span className="font-semibold text-slate-900">
                   {formatNpr(baseCost)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-stone-700">
+              <div className="flex justify-between text-slate-700">
                 <span>Catering ({safeGuests} guests)</span>
-                <span className="font-semibold text-stone-900">
+                <span className="font-semibold text-slate-900">
                   {formatNpr(cateringCost)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-stone-700">
+              <div className="flex justify-between text-slate-700">
                 <span>Mandap &amp; Stage Decor</span>
-                <span className="font-semibold text-stone-900">
+                <span className="font-semibold text-slate-900">
                   {formatNpr(decorCost)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-stone-700">
-                <span>Generator, Audio &amp; Crew</span>
-                <span className="font-semibold text-emerald-700">FREE</span>
-              </div>
-
-              <div className="flex justify-between text-stone-700">
+              <div className="flex justify-between text-slate-700">
                 <span>Government VAT (13%)</span>
-                <span className="font-semibold text-stone-900">
+                <span className="font-semibold text-slate-900">
                   {formatNpr(vat)}
                 </span>
               </div>
 
-              <div className="flex justify-between border-t border-stone-300 pt-3 text-base font-bold text-stone-900">
-                <span>Subtotal Gross Commitment</span>
+              <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900">
+                <span>Gross Total</span>
                 <span>{formatNpr(grossTotal)}</span>
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-espresso-900 p-4 text-white">
-              <div className="flex items-center justify-between text-xs text-amber-300">
-                <span className="font-bold uppercase">
-                  Required to Lock Slot
-                </span>
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold">
-                  20% Advance
-                </span>
+            <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-3.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-brand-700">
+                <span>20% Advance Deposit</span>
+                <span>Escrow Lock</span>
               </div>
-              <p className="mt-1 font-serif text-2xl font-bold text-white">
+              <p className="mt-1 text-xl font-bold text-slate-900">
                 {formatNpr(advanceRequired)}
               </p>
-              <p className="mt-1 text-[11px] text-stone-300">
-                Remaining 80% ({formatNpr(remainingBalance)}) due 7 days prior
-                to event
+              <p className="mt-1 text-[11px] text-slate-600">
+                Remaining 80% ({formatNpr(remainingBalance)}) due 7 days before
+                event
               </p>
             </div>
 
@@ -357,10 +341,10 @@ export default function BookingModal({ venue, onClose }) {
               className="mt-4 w-full"
             >
               {submitting
-                ? "Locking Slot..."
+                ? "Submitting..."
                 : user
-                  ? "🔒 Lock Slot with 20% Advance"
-                  : "Log in to Lock Slot"}
+                  ? "Confirm Slot Request"
+                  : "Log in to Book Slot"}
             </Button>
 
             {success && (
@@ -373,22 +357,6 @@ export default function BookingModal({ venue, onClose }) {
                 Go to Dashboard
               </Button>
             )}
-
-            <div className="mt-4 border-t border-stone-200 pt-3 text-center">
-              <p className="text-[10px] font-bold tracking-wider text-stone-500 uppercase">
-                Supported Nepali Payment Rails
-              </p>
-              <div className="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px] font-semibold text-stone-600">
-                {["connectIPS", "eSewa", "Khalti", "Fonepay QR"].map((rail) => (
-                  <span
-                    key={rail}
-                    className="rounded border border-stone-200 bg-white px-2 py-0.5"
-                  >
-                    {rail}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
         </form>
       </div>

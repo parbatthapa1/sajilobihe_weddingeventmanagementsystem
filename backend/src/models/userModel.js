@@ -51,3 +51,18 @@ export async function createUser({
   );
   return result.rows[0];
 }
+
+export async function findAllUsers() {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY id ASC`,
+  );
+  return result.rows;
+}
+
+export async function updateUserRole(id, role) {
+  const result = await pool.query(
+    `UPDATE users SET role = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [role, id],
+  );
+  return result.rows[0];
+}

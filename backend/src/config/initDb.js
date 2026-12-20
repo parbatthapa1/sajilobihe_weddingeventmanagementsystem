@@ -26,6 +26,19 @@ function futureDateStr(daysAhead) {
 }
 
 async function seedInitialData() {
+  let admin = await findByEmail("admin@sajilobihe.com");
+  if (!admin) {
+    const passwordHash = await bcrypt.hash("Admin@1234", 10);
+    admin = await createUser({
+      name: "System Administrator",
+      email: "admin@sajilobihe.com",
+      phone: "+977 1 4410982",
+      passwordHash,
+      role: "admin",
+      termsAccepted: true,
+    });
+  }
+
   let owner = await findByEmail("owner@sajilobihe.com");
   if (!owner) {
     const passwordHash = await bcrypt.hash("Owner@1234", 10);
@@ -33,6 +46,19 @@ async function seedInitialData() {
       name: "Birendra K.",
       email: "owner@sajilobihe.com",
       phone: "+977 9841229900",
+      passwordHash,
+      role: "owner",
+      termsAccepted: true,
+    });
+  }
+
+  let owner2 = await findByEmail("owner2@sajilobihe.com");
+  if (!owner2) {
+    const passwordHash = await bcrypt.hash("Owner@1234", 10);
+    owner2 = await createUser({
+      name: "Sita Gurung (Pokhara Host)",
+      email: "owner2@sajilobihe.com",
+      phone: "+977 9856011223",
       passwordHash,
       role: "owner",
       termsAccepted: true,

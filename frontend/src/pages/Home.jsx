@@ -83,14 +83,13 @@ export default function Home() {
         totalVenues={venues.length}
       />
 
-      {/* Verified Venues Directory (Matching PDF Figure 1) */}
       <section
         id="venues"
         ref={venuesSectionRef}
-        className="scroll-mt-16 py-12 sm:py-16"
+        className="scroll-mt-16 py-12"
       >
         <Container>
-          <div className="flex flex-col gap-4 border-b border-stone-200 pb-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               {AMENITY_CHIPS.map((chip) => {
                 const active = filters.amenity === chip;
@@ -99,10 +98,10 @@ export default function Home() {
                     key={chip}
                     type="button"
                     onClick={() => handleFilterChange("amenity", chip)}
-                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                       active
                         ? "border-brand-600 bg-brand-600 text-white"
-                        : "border-stone-200 bg-white text-stone-700 hover:border-brand-300 hover:text-brand-700"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {chip}
@@ -126,7 +125,7 @@ export default function Home() {
                       sort: "popular",
                     })
                   }
-                  className="cursor-pointer px-2 py-1 text-xs font-semibold text-brand-700 underline"
+                  className="cursor-pointer px-2 py-1 text-xs font-medium text-brand-600 underline"
                 >
                   Reset filters
                 </button>
@@ -134,17 +133,17 @@ export default function Home() {
             </div>
 
             <div className="flex items-center gap-3 text-sm">
-              <span className="text-stone-500">
-                Showing <strong className="text-stone-900">{venues.length}</strong>{" "}
-                verified venues
+              <span className="text-xs text-slate-500">
+                Showing <strong className="text-slate-900">{venues.length}</strong>{" "}
+                venues
               </span>
               <select
                 aria-label="Sort venues"
                 value={filters.sort}
                 onChange={(e) => handleFilterChange("sort", e.target.value)}
-                className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 outline-none"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none"
               >
-                <option value="popular">Most Popular in Valley</option>
+                <option value="popular">Most Popular</option>
                 <option value="price_asc">Base Charge: Low to High</option>
                 <option value="price_desc">Base Charge: High to Low</option>
                 <option value="capacity_desc">Largest Capacity</option>
@@ -159,26 +158,25 @@ export default function Home() {
           )}
 
           {loading ? (
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-96 animate-pulse rounded-2xl border border-stone-200 bg-white p-5"
+                  className="h-88 animate-pulse rounded-xl border border-slate-200 bg-white p-5"
                 />
               ))}
             </div>
           ) : venues.length === 0 ? (
-            <div className="mt-10 rounded-2xl border border-stone-200 bg-white p-10 text-center">
-              <h3 className="font-serif text-xl font-bold text-stone-900">
+            <div className="mt-8 rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <h3 className="text-lg font-bold text-slate-900">
                 No venues matched your current filters
               </h3>
-              <p className="mt-2 text-sm text-stone-600">
-                Try clearing a capacity or locality filter to explore all verified
-                banquet halls.
+              <p className="mt-1 text-sm text-slate-600">
+                Try clearing a filter to see all listed venues.
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {venues.map((venue) => (
                 <VenueCard
                   key={venue.id}

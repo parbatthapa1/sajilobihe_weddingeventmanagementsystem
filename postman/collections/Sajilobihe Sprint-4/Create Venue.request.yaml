@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Create a new wedding venue (Owner or Admin only)"
+url: http://localhost:8000/api/venues
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "name": "Madhuparna Shahi Pavilion",
+      "city": "Kathmandu",
+      "address": "Lazimpat North Gate, Kathmandu",
+      "style": "Palace Banquets",
+      "description": "Grand wedding hall with golden mandap courtyard and bridal suites.",
+      "capacityMin": 300,
+      "capacityMax": 900,
+      "basePriceNpr": 175000,
+      "pricePerPlateNpr": 1450,
+      "parkingCapacity": "180 Cars",
+      "cateringStyle": "Newari & Continental Buffet"
+    }
+order: 1000

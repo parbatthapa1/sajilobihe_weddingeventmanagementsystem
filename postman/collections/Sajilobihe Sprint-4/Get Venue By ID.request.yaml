@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Retrieve a specific venue with Muhurat booked slots"
+url: http://localhost:8000/api/venues/1
+method: GET
+order: 2000
