@@ -17,6 +17,11 @@ import {
   createBooking,
   createBookingsTable,
 } from "../models/bookingModel.js";
+import {
+  countReviews,
+  createReviewsTable,
+  insertReview,
+} from "../models/reviewModel.js";
 import { seedVenues } from "../data/venueData.js";
 
 function futureDateStr(daysAhead) {
@@ -195,6 +200,48 @@ async function seedInitialData() {
     }
     console.log("Seeded initial wedding bookings");
   }
+
+  const totalReviews = await countReviews();
+  if (totalReviews === 0) {
+    const allVenues = await findAllVenues();
+    const v1 = allVenues[0];
+    const v2 = allVenues[1] || allVenues[0];
+    const v3 = allVenues[2] || allVenues[0];
+
+    if (v1) {
+      await insertReview({
+        venueId: v1.id,
+        userId: demoClient.id,
+        rating: 5,
+        title: "Smooth Mandap & Reception Management",
+        comment:
+          "The hall accommodated 900 guests comfortably and the catering team served every table on time.",
+        photoUrl: "/images/gallery-mandap.svg",
+      });
+    }
+    if (v2) {
+      await insertReview({
+        venueId: v2.id,
+        userId: demoClient.id,
+        rating: 5,
+        title: "Scenic Lakeside Sangeet Setup",
+        comment:
+          "Evening lighting along the lawn and parking organization made the event effortless for our guests.",
+        photoUrl: "/images/gallery-lawn.svg",
+      });
+    }
+    if (v3) {
+      await insertReview({
+        venueId: v3.id,
+        userId: owner.id,
+        rating: 4,
+        title: "Authentic Newari Courtyard Experience",
+        comment:
+          "Traditional carved woodwork and clear NPR pricing without last-minute surprises.",
+        photoUrl: "/images/gallery-banquet.svg",
+      });
+    }
+  }
 }
 
 export async function initDb() {
@@ -203,5 +250,6 @@ export async function initDb() {
   await createUsersTable();
   await createVenuesTable();
   await createBookingsTable();
+  await createReviewsTable();
   await seedInitialData();
 }
