@@ -10,17 +10,17 @@ import { useAuth } from "../context/useAuth";
 
 const GALLERY_SHOWCASE = [
   {
-    src: "/images/gallery-mandap.svg",
+    src: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
     title: "Traditional Vivaha Mandap",
     caption: "Carved wooden mandap and floral stage setup",
   },
   {
-    src: "/images/gallery-lawn.svg",
+    src: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
     title: "Open Garden Reception",
     caption: "Outdoor lakeside evening lighting and seating",
   },
   {
-    src: "/images/gallery-banquet.svg",
+    src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
     title: "Crystal Ballroom Feast",
     caption: "Climate-controlled indoor grand reception hall",
   },
@@ -359,7 +359,7 @@ export default function Reviews() {
                               {r.title}
                             </h3>
                           </div>
-                          <span className="rounded bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                          <span className="tabular-nums text-xs text-slate-600">
                             Rating: {r.rating} / 5
                           </span>
                         </div>

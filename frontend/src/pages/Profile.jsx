@@ -148,9 +148,9 @@ export default function Profile() {
               {user.name}
             </h2>
             <p className="text-xs text-slate-500">{user.email}</p>
-            <span className="mt-2 rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">
+            <p className="mt-1.5 text-xs font-medium text-slate-600 capitalize">
               Role: {user.role}
-            </span>
+            </p>
 
             <p className="mt-4 text-xs text-slate-500">
               {isAdmin

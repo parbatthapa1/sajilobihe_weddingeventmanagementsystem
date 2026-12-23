@@ -80,13 +80,13 @@ export default function Catering() {
           </div>
           <div className="grid grid-cols-2 gap-3 lg:col-span-5">
             <img
-              src="/images/catering-feast.svg"
-              alt="Samay Baji and Royal Buffet Service"
+              src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80"
+              alt="Wedding banquet catering hall setup"
               className="h-32 w-full rounded-lg border border-slate-200 object-cover"
             />
             <img
-              src="/images/catering-mandap.svg"
-              alt="Vivaha Mandap Stage Setup"
+              src="https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80"
+              alt="Outdoor evening mandap and wedding seating"
               className="h-32 w-full rounded-lg border border-slate-200 object-cover"
             />
           </div>

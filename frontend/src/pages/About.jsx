@@ -59,9 +59,9 @@ export default function About() {
           </div>
           <div className="lg:col-span-5">
             <img
-              src="/images/about-architecture.svg"
-              alt="Client, Venue Owner, and Admin RBAC Flow"
-              className="w-full rounded-lg border border-slate-200"
+              src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80"
+              alt="Courtyard wedding stage and heritage venue hall"
+              className="h-56 w-full rounded-lg border border-slate-200 object-cover"
             />
           </div>
         </div>
@@ -70,10 +70,10 @@ export default function About() {
           {ROLES.map((item) => (
             <Card key={item.role} className="flex flex-col justify-between">
               <div>
-                <span className="inline-block rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 uppercase">
-                  Role: {item.role}
-                </span>
-                <p className="mt-2.5 text-sm text-slate-600">{item.summary}</p>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {item.role}
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">{item.summary}</p>
                 <ul className="mt-4 list-disc space-y-1.5 pl-4 text-sm text-slate-700">
                   {item.permissions.map((perm) => (
                     <li key={perm}>{perm}</li>

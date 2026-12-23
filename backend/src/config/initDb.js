@@ -53,7 +53,7 @@ async function seedInitialData() {
       phone: "+977 9841229900",
       passwordHash,
       role: "owner",
-      profilePicture: "/images/avatar-owner.svg",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
@@ -67,7 +67,7 @@ async function seedInitialData() {
       phone: "+977 9856011223",
       passwordHash,
       role: "owner",
-      profilePicture: "/images/avatar-owner.svg",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
@@ -81,18 +81,14 @@ async function seedInitialData() {
       phone: "+977 9841893210",
       passwordHash,
       role: "client",
-      profilePicture: "/images/avatar-client.svg",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
 
   await pool.query(
-    `UPDATE users SET profile_picture = '/images/avatar-client.svg'
-     WHERE role = 'client' AND (profile_picture IS NULL OR profile_picture = '')`,
-  );
-  await pool.query(
-    `UPDATE users SET profile_picture = '/images/avatar-owner.svg'
-     WHERE role = 'owner' AND (profile_picture IS NULL OR profile_picture = '')`,
+    `UPDATE users SET profile_picture = ''
+     WHERE profile_picture LIKE '/images/avatar-%'`,
   );
 
   const RENAMED_VENUES = [
@@ -216,7 +212,8 @@ async function seedInitialData() {
         title: "Smooth Mandap & Reception Management",
         comment:
           "The hall accommodated 900 guests comfortably and the catering team served every table on time.",
-        photoUrl: "/images/gallery-mandap.svg",
+        photoUrl:
+          "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
       });
     }
     if (v2) {
@@ -227,7 +224,8 @@ async function seedInitialData() {
         title: "Scenic Lakeside Sangeet Setup",
         comment:
           "Evening lighting along the lawn and parking organization made the event effortless for our guests.",
-        photoUrl: "/images/gallery-lawn.svg",
+        photoUrl:
+          "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
       });
     }
     if (v3) {
@@ -238,8 +236,30 @@ async function seedInitialData() {
         title: "Authentic Newari Courtyard Experience",
         comment:
           "Traditional carved woodwork and clear NPR pricing without last-minute surprises.",
-        photoUrl: "/images/gallery-banquet.svg",
+        photoUrl:
+          "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
       });
+    }
+  } else {
+    const svgToReal = [
+      [
+        "/images/gallery-mandap.svg",
+        "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
+      ],
+      [
+        "/images/gallery-lawn.svg",
+        "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
+      ],
+      [
+        "/images/gallery-banquet.svg",
+        "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
+      ],
+    ];
+    for (const [oldSvg, realPhoto] of svgToReal) {
+      await pool.query(
+        "UPDATE reviews SET photo_url = $1 WHERE photo_url = $2",
+        [realPhoto, oldSvg],
+      );
     }
   }
 }

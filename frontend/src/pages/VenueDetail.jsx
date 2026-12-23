@@ -173,8 +173,8 @@ export default function VenueDetail() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-bold text-slate-900">{r.title}</p>
-                        <span className="text-xs font-semibold text-amber-800">
-                          Rating: {r.rating}/5
+                        <span className="tabular-nums text-xs text-slate-600">
+                          Rating: {r.rating} / 5
                         </span>
                       </div>
                       <p className="mt-1 text-slate-600">{r.comment}</p>

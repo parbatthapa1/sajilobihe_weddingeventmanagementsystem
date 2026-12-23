@@ -348,7 +348,7 @@ export default function Dashboard() {
   }[activeTab];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F4EFE6]">
       <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row">
         {/* Left Sidebar (Matching Figma 8-Item Navigation + System) */}
         <aside className="flex w-full flex-col justify-between border-b border-slate-200 bg-white p-4 lg:min-h-[calc(100vh-4rem)] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
@@ -464,7 +464,7 @@ export default function Dashboard() {
               className="min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-brand-600 focus:bg-white sm:max-w-sm"
             />
             <div className="flex items-center justify-between gap-3 text-xs text-slate-600 sm:justify-end">
-              <span className="rounded bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 capitalize">
+              <span className="font-medium text-slate-600 capitalize">
                 Role: {user.role}
               </span>
               <span className="font-medium text-slate-700">{user.name}</span>
@@ -609,7 +609,6 @@ export default function Dashboard() {
           {activeTab === "reports" && (
             <ReportsPanel
               bookings={bookings}
-              venues={venues}
               onExportCsv={handleExportCsv}
             />
           )}
@@ -743,10 +742,8 @@ export default function Dashboard() {
                                   {v.address}
                                 </p>
                               </td>
-                              <td className="px-4 py-3 text-xs">
-                                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-                                  {v.style}
-                                </span>
+                              <td className="px-4 py-3 text-xs text-slate-700">
+                                {v.style}
                               </td>
                               <td className="px-4 py-3 text-xs text-slate-700">
                                 {v.city}
@@ -1340,65 +1337,9 @@ export default function Dashboard() {
                 </Card>
               </div>
 
-              {/* Right Column Breakdown & Upcoming Events (Figma Frame 2) */}
+              {/* Right Column Upcoming Events */}
               {activeTab === "overview" && (
                 <div className="space-y-5 lg:col-span-4">
-                  <Card>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Popular Categories
-                    </h3>
-                    <div className="mt-3 space-y-3 text-xs">
-                      {Object.entries(styleCounts).map(([style, count]) => {
-                        const pct = venues.length
-                          ? Math.round((count / venues.length) * 100)
-                          : 0;
-                        return (
-                          <div key={style}>
-                            <div className="flex justify-between font-medium text-slate-700">
-                              <span>{style}</span>
-                              <span>{pct}%</span>
-                            </div>
-                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                              <div
-                                className="h-full rounded-full bg-brand-600"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Card>
-
-                  <Card>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Venues by Location
-                    </h3>
-                    <div className="mt-3 space-y-3 text-xs">
-                      {Object.entries(cityCounts).map(([city, count]) => {
-                        const pct = venues.length
-                          ? Math.round((count / venues.length) * 100)
-                          : 0;
-                        return (
-                          <div key={city}>
-                            <div className="flex justify-between font-medium text-slate-700">
-                              <span>{city}</span>
-                              <span>
-                                {count} ({pct}%)
-                              </span>
-                            </div>
-                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                              <div
-                                className="h-full rounded-full bg-slate-700"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Card>
-
                   <Card>
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-slate-900">

@@ -181,10 +181,8 @@ export function LocationsPanel({ venues = [], bookings = [], onFilterByCity }) {
                   <td className="px-4 py-3 text-xs text-slate-700">
                     {row.count} Venues
                   </td>
-                  <td className="px-4 py-3 text-xs">
-                    <span className="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                      Active
-                    </span>
+                  <td className="px-4 py-3 text-xs text-slate-700">
+                    Active
                   </td>
                   <td className="px-5 py-3 text-right">
                     <Button
@@ -265,7 +263,7 @@ export function BookingVenuesPanel({
               Booking Venues Assignments
             </h2>
           </div>
-          <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+          <span className="text-xs text-slate-500">
             Active Assignments: {bookings.length}
           </span>
         </div>
@@ -353,7 +351,7 @@ export function BookingVenuesPanel({
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
               <div className="flex items-center justify-between">
                 <p className="font-bold text-slate-900">{selectedVenue.name}</p>
-                <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                <span className="text-xs text-slate-600">
                   Available
                 </span>
               </div>
@@ -386,7 +384,6 @@ export function BookingVenuesPanel({
 
 export function ReportsPanel({
   bookings = [],
-  venues = [],
   onExportCsv,
 }) {
   const confirmed = bookings.filter((b) => b.status === "approved");
@@ -405,15 +402,6 @@ export function ReportsPanel({
             bookings.length,
         )
       : 0;
-
-  const styleCounts = venues.reduce((acc, v) => {
-    acc[v.style] = (acc[v.style] || 0) + 1;
-    return acc;
-  }, {});
-  const cityCounts = venues.reduce((acc, v) => {
-    acc[v.city] = (acc[v.city] || 0) + 1;
-    return acc;
-  }, {});
 
   return (
     <div className="mt-5 space-y-5">
@@ -480,66 +468,6 @@ export function ReportsPanel({
           <p className="mt-1 text-2xl font-bold text-slate-900">
             {formatNpr(avgBooking)}
           </p>
-        </Card>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <Card>
-          <h3 className="text-sm font-bold text-slate-900">
-            Popular Venue Categories
-          </h3>
-          <div className="mt-3 space-y-3 text-xs">
-            {Object.entries(styleCounts).map(([style, count]) => {
-              const pct = venues.length
-                ? Math.round((count / venues.length) * 100)
-                : 0;
-              return (
-                <div key={style}>
-                  <div className="flex justify-between font-medium text-slate-700">
-                    <span>{style}</span>
-                    <span>
-                      {count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-brand-600"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card>
-          <h3 className="text-sm font-bold text-slate-900">
-            Venues by Location
-          </h3>
-          <div className="mt-3 space-y-3 text-xs">
-            {Object.entries(cityCounts).map(([city, count]) => {
-              const pct = venues.length
-                ? Math.round((count / venues.length) * 100)
-                : 0;
-              return (
-                <div key={city}>
-                  <div className="flex justify-between font-medium text-slate-700">
-                    <span>{city}</span>
-                    <span>
-                      {count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-slate-700"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </Card>
       </div>
 
