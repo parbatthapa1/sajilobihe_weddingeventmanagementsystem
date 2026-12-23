@@ -2,7 +2,7 @@ import { useState } from "react";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Alert from "../ui/Alert";
-import { apiRequest } from "../../utils/api";
+import { apiRequest, apiUpload } from "../../utils/api";
 
 const STYLES = [
   "Palace Banquets",
@@ -45,6 +45,24 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
 
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImg, setUploadingImg] = useState(false);
+
+  async function handleImageFileUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setUploadingImg(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await apiUpload("/api/upload/venue", fd, "POST");
+      setForm((prev) => ({ ...prev, imageUrl: res.fileUrl }));
+    } catch (err) {
+      setError(err.message || "Could not upload venue image");
+    } finally {
+      setUploadingImg(false);
+    }
+  }
 
   function toggleAmenity(amenity) {
     setForm((prev) => ({
@@ -222,6 +240,36 @@ export default function VenueFormModal({ initialVenue = null, onClose, onSaved }
               setForm({ ...form, cateringStyle: e.target.value })
             }
           />
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="vf-upload"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Upload Venue Image (Admin / Owner File Upload)
+            </label>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              {form.imageUrl && (
+                <img
+                  src={form.imageUrl}
+                  alt="Venue preview"
+                  className="h-14 w-24 rounded-lg border border-slate-200 object-cover"
+                />
+              )}
+              <input
+                id="vf-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleImageFileUpload}
+                className="block flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700"
+              />
+            </div>
+            {uploadingImg && (
+              <p className="mt-1 text-xs text-brand-600">
+                Uploading venue image...
+              </p>
+            )}
+          </div>
 
           <div className="sm:col-span-2">
             <Input
