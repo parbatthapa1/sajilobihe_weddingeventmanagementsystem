@@ -43,18 +43,27 @@ export default function About() {
   return (
     <section className="py-10 sm:py-12">
       <Container>
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            About Project
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-            About Sajilobihe &amp; Role-Based Access Control
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
-            Sajilobihe is a centralized event venue booking platform designed to
-            replace paper booking ledgers with real-time slot tracking, clear
-            NPR pricing statements, and Role-Based Access Control (RBAC).
-          </p>
+        <div className="grid items-center gap-6 rounded-xl border border-slate-200 bg-white p-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+              About Project
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+              About Sajilobihe &amp; Role-Based Access Control
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+              Sajilobihe is a centralized event venue booking platform designed
+              to replace paper booking ledgers with real-time slot tracking,
+              clear NPR pricing statements, and Role-Based Access Control (RBAC).
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <img
+              src="/images/about-architecture.svg"
+              alt="Client, Venue Owner, and Admin RBAC Flow"
+              className="w-full rounded-lg border border-slate-200"
+            />
+          </div>
         </div>
 
         <div className="mt-6 grid gap-5 md:grid-cols-3">

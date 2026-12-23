@@ -23,8 +23,8 @@ export default function Hero({
   return (
     <section id="top" className="border-b border-slate-200 bg-white">
       <Container className="py-10 sm:py-14">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <span className="inline-block rounded-md bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
               Event &amp; Wedding Venue Management System
             </span>
@@ -33,28 +33,38 @@ export default function Hero({
               Book Wedding &amp; Banquet Venues Across Nepal
             </h1>
 
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
               Search verified venues across Kathmandu, Lalitpur, Pokhara, and
               Bhaktapur with live Day and Evening slot availability and clear
               NPR pricing.
             </p>
+
+            <div className="mt-5 inline-flex gap-6 rounded-xl border border-slate-200 bg-slate-50 px-5 py-3">
+              <div>
+                <p className="text-xl font-bold text-slate-900">
+                  {totalVenues > 0 ? totalVenues : 6}
+                </p>
+                <p className="text-xs font-medium text-slate-500">
+                  Listed Venues
+                </p>
+              </div>
+              <div className="w-px bg-slate-200" />
+              <div>
+                <p className="text-xl font-bold text-brand-600">100%</p>
+                <p className="text-xs font-medium text-slate-500">
+                  Slot Conflict Free
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex gap-6 rounded-xl border border-slate-200 bg-slate-50 px-5 py-3.5">
-            <div>
-              <p className="text-2xl font-bold text-slate-900">
-                {totalVenues > 0 ? totalVenues : 6}
-              </p>
-              <p className="text-xs font-medium text-slate-500">
-                Listed Venues
-              </p>
-            </div>
-            <div className="w-px bg-slate-200" />
-            <div>
-              <p className="text-2xl font-bold text-brand-600">100%</p>
-              <p className="text-xs font-medium text-slate-500">
-                Slot Conflict Free
-              </p>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <img
+                src="/images/hero-showcase.svg"
+                alt="Sajilobihe Mandap Venue Illustration"
+                className="h-56 w-full object-cover sm:h-64"
+              />
             </div>
           </div>
         </div>
