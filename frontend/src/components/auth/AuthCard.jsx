@@ -1,7 +1,7 @@
 export default function AuthCard({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50 px-4 py-8">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#F4EFE6] px-4 py-8">
+      <div className="w-full max-w-md rounded-[10px] border border-[#DDD4C5] bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">
           Sajilobihe Account
         </p>

@@ -106,24 +106,23 @@ export default function BookingModal({ venue, onClose }) {
       role="dialog"
       aria-modal="true"
     >
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4">
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[10px] border border-[#DDD4C5] bg-white shadow-[0_12px_32px_rgba(24,24,27,0.12)]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#DDD4C5] bg-[#F4EFE6] px-6 py-4">
           <div>
-            <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-              {venue.badge}
-            </span>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
+            <p className="text-[14px] leading-5 text-[#52525B]">
+              {venue.city} · {venue.style}
+            </p>
+            <h2 className="mt-1 font-['Newsreader',Georgia,serif] text-[28px] leading-9 font-semibold text-[#18181B]">
               {venue.name}
             </h2>
-            <p className="text-xs text-slate-600">
-              {venue.address} | Capacity {venue.capacity_min} -{" "}
-              {venue.capacity_max} guests
+            <p className="mt-1 tabular-nums text-[14px] leading-5 text-[#52525B]">
+              {venue.address} · Capacity {venue.capacity_min}–{venue.capacity_max} guests
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className="min-h-12 cursor-pointer rounded-[6px] border border-[#DDD4C5] bg-white px-4 text-[14px] font-medium text-[#18181B] transition-colors duration-[180ms] ease-out hover:border-[#18181B] hover:bg-[#EAE2D4]"
           >
             Close
           </button>
@@ -209,9 +208,9 @@ export default function BookingModal({ venue, onClose }) {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                Optional Packages
+            <div className="space-y-2 rounded-[6px] border border-[#DDD4C5] bg-[#F4EFE6] p-4">
+              <p className="text-[14px] leading-5 font-medium text-[#18181B]">
+                Optional packages
               </p>
               <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
                 <span className="flex items-center gap-2 text-slate-800">

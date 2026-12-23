@@ -1,58 +1,58 @@
 import Container from "../layout/Container";
-import FeatureCard from "./FeatureCard";
 
-const features = [
+const painPoints = [
   {
-    title: "Venue Discovery",
-    description:
-      "Search and filter wedding venues by city, capacity, venue style, and transparent NPR pricing.",
+    number: "01",
+    detail:
+      "Hall rent, catering per plate, mandap stage decor, and 13% VAT rarely appear together in one itemized quote before an in-person meeting.",
   },
   {
-    title: "Real-Time Slot Calendar",
-    description:
-      "Separate Day and Evening shifts prevent overlapping bookings and double-booking conflicts.",
+    number: "02",
+    detail:
+      "You ask about a lagan date only to find out days later that the evening shift was already reserved by another family.",
   },
   {
-    title: "20% Advance Escrow",
-    description:
-      "Itemized Tariff & Tax Statement covering hall rental, per-plate catering, decor, and 13% VAT.",
-  },
-  {
-    title: "Role-Based Access",
-    description:
-      "Separate portals for Clients, Venue Owners, and Admins using JWT HTTP-only cookies.",
+    number: "03",
+    detail:
+      "Comparing a courtyard hall in Bhaktapur against a lakeside lawn in Pokhara usually means sorting through scattered paper notes.",
   },
 ];
 
 export default function Features() {
   return (
     <section
-      id="features"
-      className="scroll-mt-16 border-t border-slate-200 bg-white py-14"
+      id="problem"
+      className="scroll-mt-16 border-b border-[#DDD4C5] bg-white py-16 lg:py-24"
     >
       <Container>
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            Core Features
-          </p>
-          <h2 className="mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">
-            System Capabilities
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Built to replace paper booking logs with centralized scheduling and
-            clear booking status tracking.
-          </p>
-        </div>
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <h2 className="font-['Newsreader',Georgia,serif] text-[28px] leading-9 font-semibold tracking-[-0.02em] text-[#18181B] sm:text-[40px] sm:leading-[48px]">
+              Why booking a wedding hall takes too many phone calls
+            </h2>
+            <p className="mt-4 text-[16px] leading-6 text-[#52525B]">
+              You want a confirmed wedding date, not three follow-up calls just
+              to learn a hall&apos;s base rent and open dates.
+            </p>
+          </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
-            <FeatureCard
-              key={feature.title}
-              number={index + 1}
-              title={feature.title}
-              description={feature.description}
-            />
-          ))}
+          <div className="lg:col-span-7">
+            <ol className="divide-y divide-[#DDD4C5] rounded-[10px] border border-[#DDD4C5] bg-[#F4EFE6]">
+              {painPoints.map((item) => (
+                <li
+                  key={item.number}
+                  className="flex items-start gap-4 p-6 sm:gap-6"
+                >
+                  <span className="tabular-nums text-[16px] leading-6 font-medium text-[#18181B]">
+                    {item.number}
+                  </span>
+                  <p className="text-[16px] leading-6 text-[#18181B]">
+                    {item.detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </Container>
     </section>
