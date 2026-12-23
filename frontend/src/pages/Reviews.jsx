@@ -62,7 +62,26 @@ export default function Reviews() {
   }
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.all([apiRequest("/api/reviews"), apiRequest("/api/venues")])
+      .then(([revData, venData]) => {
+        if (!active) return;
+        setReviews(revData.reviews || []);
+        const vList = venData.venues || [];
+        setVenues(vList);
+        if (vList.length > 0) {
+          setVenueId((prev) => prev || String(vList[0].id));
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load reviews");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   function resetForm() {
