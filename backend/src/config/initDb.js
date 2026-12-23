@@ -48,6 +48,7 @@ async function seedInitialData() {
       phone: "+977 9841229900",
       passwordHash,
       role: "owner",
+      profilePicture: "/images/avatar-owner.svg",
       termsAccepted: true,
     });
   }
@@ -61,6 +62,7 @@ async function seedInitialData() {
       phone: "+977 9856011223",
       passwordHash,
       role: "owner",
+      profilePicture: "/images/avatar-owner.svg",
       termsAccepted: true,
     });
   }
@@ -74,9 +76,19 @@ async function seedInitialData() {
       phone: "+977 9841893210",
       passwordHash,
       role: "client",
+      profilePicture: "/images/avatar-client.svg",
       termsAccepted: true,
     });
   }
+
+  await pool.query(
+    `UPDATE users SET profile_picture = '/images/avatar-client.svg'
+     WHERE role = 'client' AND (profile_picture IS NULL OR profile_picture = '')`,
+  );
+  await pool.query(
+    `UPDATE users SET profile_picture = '/images/avatar-owner.svg'
+     WHERE role = 'owner' AND (profile_picture IS NULL OR profile_picture = '')`,
+  );
 
   const RENAMED_VENUES = [
     ["Imperial Banquet & Convention", seedVenues[0]],

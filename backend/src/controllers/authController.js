@@ -7,6 +7,7 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
+import { toUploadUrl } from "../middleware/uploadMiddleware.js";
 import { createUser, findByEmail, findById } from "../models/userModel.js";
 
 export async function register(req, res) {
@@ -20,6 +21,20 @@ export async function register(req, res) {
   const phone = typeof req.body.phone === "string" ? req.body.phone.trim() : "";
   const role = req.body.role === "owner" ? "owner" : "client";
 
+  const uploadedPicture = req.file
+    ? toUploadUrl("avatars", req.file.filename)
+    : typeof req.body.profilePicture === "string"
+      ? req.body.profilePicture.trim()
+      : "";
+
+  // Profile picture is mandatory for regular users (client / owner)
+  if (!uploadedPicture) {
+    throw new AppError(
+      "Profile picture upload is mandatory for user registration",
+      400,
+    );
+  }
+
   const existing = await findByEmail(email);
   if (existing) {
     throw new AppError("Email already registered", 409);
@@ -32,6 +47,7 @@ export async function register(req, res) {
     phone,
     passwordHash,
     role,
+    profilePicture: uploadedPicture,
     termsAccepted: true,
   });
 
@@ -68,6 +84,7 @@ export async function login(req, res) {
       email: user.email,
       phone: user.phone,
       role: user.role,
+      profile_picture: user.profile_picture || "",
       terms_accepted: user.terms_accepted,
       terms_accepted_at: user.terms_accepted_at,
     },
