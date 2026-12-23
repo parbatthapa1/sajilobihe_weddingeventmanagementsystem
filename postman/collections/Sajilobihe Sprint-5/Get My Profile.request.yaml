@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Get currently logged-in user profile"
+url: http://localhost:8000/api/profile
+method: GET
+order: 1000

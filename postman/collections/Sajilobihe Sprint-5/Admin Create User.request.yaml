@@ -1,0 +1,15 @@
+$kind: http-request
+description: "Admin create user (profilePicture mandatory for client/owner, optional for admin)"
+url: http://localhost:8000/api/admin/users
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "name": "Moderator Admin",
+      "email": "modadmin@sajilobihe.com",
+      "phone": "+977 9800000009",
+      "role": "admin",
+      "password": "Password123"
+    }
+order: 7000

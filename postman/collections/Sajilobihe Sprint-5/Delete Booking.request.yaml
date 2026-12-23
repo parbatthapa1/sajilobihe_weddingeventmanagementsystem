@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Delete a booking (User own non-approved booking or Admin)"
+url: http://localhost:8000/api/bookings/1
+method: DELETE
+order: 4500

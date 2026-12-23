@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Update a pending booking (User own booking or Admin)"
+url: http://localhost:8000/api/bookings/1
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "eventType": "Wedding & Reception",
+      "eventDate": "2027-03-18",
+      "shift": "evening",
+      "guestCount": 600,
+      "includeCatering": true,
+      "includeDecor": true,
+      "notes": "Updated seating count"
+    }
+order: 4000
