@@ -18,6 +18,11 @@ dist/
 dist-ssr/
 .vite/
 
+# Uploaded runtime files
+backend/uploads/**
+!backend/uploads/**/.gitkeep
+!backend/uploads/.gitkeep
+
 # Editor / OS
 .DS_Store
 .vscode/*
