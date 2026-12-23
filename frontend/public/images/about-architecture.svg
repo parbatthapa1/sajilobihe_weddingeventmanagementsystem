@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none">
+  <rect width="640" height="260" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="40" y="75" width="150" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="115" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">CLIENT</text>
+  <text x="115" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Book &amp; Review</text>
+  <rect x="245" y="75" width="150" height="110" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+  <text x="320" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857">VENUE OWNER</text>
+  <text x="320" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Manage Halls &amp; Slots</text>
+  <rect x="450" y="75" width="150" height="110" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
+  <text x="525" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a">ADMIN</text>
+  <text x="525" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">Full CRUD &amp; RBAC</text>
+  <path d="M192 130h50M397 130h50" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 4" />
+</svg>
