@@ -1,4 +1,4 @@
-# Sajilobihe — Wedding Event & Venue Management System
+# Sajilobihe: Wedding Event & Venue Management System
 
 Sajilobihe is a full-stack web application for discovering, comparing, and reserving wedding banquet halls across Nepal with Role-Based Access Control (RBAC), full Venue/Booking/Review/User CRUDs, multipart file uploads, mandatory user profile pictures (optional for admins), and responsive large-screen layouts.
 
