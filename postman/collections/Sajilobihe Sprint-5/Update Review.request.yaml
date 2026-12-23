@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Update a venue review (Author or Admin)"
+url: http://localhost:8000/api/reviews/1
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "rating": 5,
+      "title": "Updated ceremony review",
+      "comment": "Updated comment confirming smooth coordination and hospitality."
+    }
+order: 6000

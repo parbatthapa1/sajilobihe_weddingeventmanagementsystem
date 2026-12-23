@@ -17,6 +17,11 @@ import {
   createBooking,
   createBookingsTable,
 } from "../models/bookingModel.js";
+import {
+  countReviews,
+  createReviewsTable,
+  insertReview,
+} from "../models/reviewModel.js";
 import { seedVenues } from "../data/venueData.js";
 
 function futureDateStr(daysAhead) {
@@ -48,6 +53,7 @@ async function seedInitialData() {
       phone: "+977 9841229900",
       passwordHash,
       role: "owner",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
@@ -61,6 +67,7 @@ async function seedInitialData() {
       phone: "+977 9856011223",
       passwordHash,
       role: "owner",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
@@ -74,9 +81,15 @@ async function seedInitialData() {
       phone: "+977 9841893210",
       passwordHash,
       role: "client",
+      profilePicture: "",
       termsAccepted: true,
     });
   }
+
+  await pool.query(
+    `UPDATE users SET profile_picture = ''
+     WHERE profile_picture LIKE '/images/avatar-%'`,
+  );
 
   const RENAMED_VENUES = [
     ["Imperial Banquet & Convention", seedVenues[0]],
@@ -183,6 +196,72 @@ async function seedInitialData() {
     }
     console.log("Seeded initial wedding bookings");
   }
+
+  const totalReviews = await countReviews();
+  if (totalReviews === 0) {
+    const allVenues = await findAllVenues();
+    const v1 = allVenues[0];
+    const v2 = allVenues[1] || allVenues[0];
+    const v3 = allVenues[2] || allVenues[0];
+
+    if (v1) {
+      await insertReview({
+        venueId: v1.id,
+        userId: demoClient.id,
+        rating: 5,
+        title: "Smooth Mandap & Reception Management",
+        comment:
+          "The hall accommodated 900 guests comfortably and the catering team served every table on time.",
+        photoUrl:
+          "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
+      });
+    }
+    if (v2) {
+      await insertReview({
+        venueId: v2.id,
+        userId: demoClient.id,
+        rating: 5,
+        title: "Scenic Lakeside Sangeet Setup",
+        comment:
+          "Evening lighting along the lawn and parking organization made the event effortless for our guests.",
+        photoUrl:
+          "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
+      });
+    }
+    if (v3) {
+      await insertReview({
+        venueId: v3.id,
+        userId: owner.id,
+        rating: 4,
+        title: "Authentic Newari Courtyard Experience",
+        comment:
+          "Traditional carved woodwork and clear NPR pricing without last-minute surprises.",
+        photoUrl:
+          "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
+      });
+    }
+  } else {
+    const svgToReal = [
+      [
+        "/images/gallery-mandap.svg",
+        "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80",
+      ],
+      [
+        "/images/gallery-lawn.svg",
+        "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=80",
+      ],
+      [
+        "/images/gallery-banquet.svg",
+        "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=80",
+      ],
+    ];
+    for (const [oldSvg, realPhoto] of svgToReal) {
+      await pool.query(
+        "UPDATE reviews SET photo_url = $1 WHERE photo_url = $2",
+        [realPhoto, oldSvg],
+      );
+    }
+  }
 }
 
 export async function initDb() {
@@ -191,5 +270,6 @@ export async function initDb() {
   await createUsersTable();
   await createVenuesTable();
   await createBookingsTable();
+  await createReviewsTable();
   await seedInitialData();
 }

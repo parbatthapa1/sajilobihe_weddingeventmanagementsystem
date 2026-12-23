@@ -43,28 +43,37 @@ export default function About() {
   return (
     <section className="py-10 sm:py-12">
       <Container>
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            About Project
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-            About Sajilobihe &amp; Role-Based Access Control
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
-            Sajilobihe is a centralized event venue booking platform designed to
-            replace paper booking ledgers with real-time slot tracking, clear
-            NPR pricing statements, and Role-Based Access Control (RBAC).
-          </p>
+        <div className="grid items-center gap-6 rounded-xl border border-slate-200 bg-white p-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+              About Project
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+              About Sajilobihe &amp; Role-Based Access Control
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+              Sajilobihe is a centralized event venue booking platform designed
+              to replace paper booking ledgers with real-time slot tracking,
+              clear NPR pricing statements, and Role-Based Access Control (RBAC).
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <img
+              src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80"
+              alt="Courtyard wedding stage and heritage venue hall"
+              className="h-56 w-full rounded-lg border border-slate-200 object-cover"
+            />
+          </div>
         </div>
 
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {ROLES.map((item) => (
             <Card key={item.role} className="flex flex-col justify-between">
               <div>
-                <span className="inline-block rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 uppercase">
-                  Role: {item.role}
-                </span>
-                <p className="mt-2.5 text-sm text-slate-600">{item.summary}</p>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {item.role}
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">{item.summary}</p>
                 <ul className="mt-4 list-disc space-y-1.5 pl-4 text-sm text-slate-700">
                   {item.permissions.map((perm) => (
                     <li key={perm}>{perm}</li>

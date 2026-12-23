@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { apiRequest } from "../utils/api";
+import { apiRequest, apiUpload } from "../utils/api";
 import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  async function refreshUser() {
+    const data = await apiRequest("/api/auth/me");
+    setUser(data.user);
+    return data.user;
+  }
 
   useEffect(() => {
     let active = true;
@@ -33,11 +39,13 @@ export function AuthProvider({ children }) {
   }
 
   async function register(payload) {
-    const data = await apiRequest("/api/auth/register", {
+    if (payload instanceof FormData) {
+      return apiUpload("/api/auth/register", payload, "POST");
+    }
+    return apiRequest("/api/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    return data;
   }
 
   async function logout() {
@@ -46,7 +54,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, setUser, loading, login, register, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

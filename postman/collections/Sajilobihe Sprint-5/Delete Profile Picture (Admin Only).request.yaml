@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Remove profile picture (Admin optional rule: 200 for Admin, 400 for standard users)"
+url: http://localhost:8000/api/profile/picture
+method: DELETE
+order: 2500

@@ -1,0 +1,14 @@
+$kind: http-request
+description: "Create a venue review (supports optional multipart photo field)"
+url: http://localhost:8000/api/reviews
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "venueId": 1,
+      "rating": 5,
+      "title": "Well-organized ceremony hall",
+      "comment": "Clean mandap stage, punctual catering service, and easy parking."
+    }
+order: 5500

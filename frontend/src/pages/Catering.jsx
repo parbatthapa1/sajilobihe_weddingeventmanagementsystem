@@ -65,17 +65,31 @@ export default function Catering() {
   return (
     <section className="py-10 sm:py-12">
       <Container>
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            Catering &amp; Stage Options
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Wedding Catering &amp; Mandap Decor
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Transparent per-plate catering packages and optional stage decor
-            rates included in booking quotes.
-          </p>
+        <div className="grid items-center gap-6 rounded-xl border border-slate-200 bg-white p-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
+              Catering &amp; Stage Options
+            </p>
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+              Wedding Catering &amp; Mandap Decor
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+              Transparent per-plate catering packages and optional stage decor
+              rates included in booking quotes.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+            <img
+              src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80"
+              alt="Wedding banquet catering hall setup"
+              className="h-32 w-full rounded-lg border border-slate-200 object-cover"
+            />
+            <img
+              src="https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1200&q=80"
+              alt="Outdoor evening mandap and wedding seating"
+              className="h-32 w-full rounded-lg border border-slate-200 object-cover"
+            />
+          </div>
         </div>
 
         <div className="mt-8">

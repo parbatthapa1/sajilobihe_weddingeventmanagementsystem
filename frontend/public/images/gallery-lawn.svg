@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" fill="none">
+  <rect width="600" height="340" rx="12" fill="#ecfdf5" />
+  <path d="M0 240h600v100H0z" fill="#a7f3d0" />
+  <circle cx="140" cy="180" r="46" fill="#10b981" opacity="0.25" />
+  <circle cx="460" cy="175" r="52" fill="#10b981" opacity="0.25" />
+  <rect x="190" y="140" width="220" height="100" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2" />
+  <path d="M170 140l130-55 130 55H170z" fill="#047857" />
+  <text x="300" y="296" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#065f46">OPEN LAWN RECEPTION</text>
+</svg>

@@ -27,13 +27,20 @@ export async function createBookingsTable() {
   `);
 }
 
-export async function findActiveSlot(venueId, eventDate, shift) {
+export async function findActiveSlot(venueId, eventDate, shift, excludeBookingId = null) {
+  const params = [venueId, eventDate, shift];
+  let excludeClause = "";
+  if (excludeBookingId) {
+    params.push(Number(excludeBookingId));
+    excludeClause = `AND id <> $${params.length}`;
+  }
   const result = await pool.query(
     `SELECT id, status FROM bookings
      WHERE venue_id = $1 AND event_date = $2 AND shift = $3
        AND status IN ('pending', 'approved')
+       ${excludeClause}
      LIMIT 1`,
-    [venueId, eventDate, shift],
+    params,
   );
   return result.rows[0];
 }
@@ -150,6 +157,52 @@ export async function updateBookingStatus(id, status) {
   const result = await pool.query(
     `UPDATE bookings SET status = $1 WHERE id = $2 RETURNING *`,
     [status, id],
+  );
+  return result.rows[0];
+}
+
+export async function updateBookingById(id, data) {
+  const result = await pool.query(
+    `UPDATE bookings SET
+      event_type = $1,
+      event_date = $2,
+      shift = $3,
+      guest_count = $4,
+      include_catering = $5,
+      include_decor = $6,
+      base_amount_npr = $7,
+      catering_amount_npr = $8,
+      decor_amount_npr = $9,
+      vat_amount_npr = $10,
+      total_amount_npr = $11,
+      advance_amount_npr = $12,
+      notes = $13
+     WHERE id = $14
+     RETURNING *, TO_CHAR(event_date, 'YYYY-MM-DD') AS event_date_str`,
+    [
+      data.eventType,
+      data.eventDate,
+      data.shift,
+      data.guestCount,
+      data.includeCatering,
+      data.includeDecor,
+      data.baseAmountNpr,
+      data.cateringAmountNpr,
+      data.decorAmountNpr,
+      data.vatAmountNpr,
+      data.totalAmountNpr,
+      data.advanceAmountNpr,
+      data.notes || "",
+      id,
+    ],
+  );
+  return result.rows[0];
+}
+
+export async function deleteBookingById(id) {
+  const result = await pool.query(
+    "DELETE FROM bookings WHERE id = $1 RETURNING id, booking_code",
+    [id],
   );
   return result.rows[0];
 }

@@ -68,8 +68,8 @@ export default function Login() {
   }
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50 py-8 px-4">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-12">
+    <section className="min-h-[calc(100vh-4rem)] bg-[#F4EFE6] py-8 px-4">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[10px] border border-[#DDD4C5] bg-white lg:grid-cols-12">
         {/* Left Form Panel (Figma Frame 1) */}
         <div className="p-6 sm:p-10 lg:col-span-5">
           <div className="mb-6">

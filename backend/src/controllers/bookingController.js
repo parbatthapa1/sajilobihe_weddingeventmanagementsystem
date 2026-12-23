@@ -3,16 +3,39 @@ import { validateBooking } from "../utils/validator.js";
 import { findAllVenues, findVenueById } from "../models/venueModel.js";
 import {
   createBooking,
+  deleteBookingById,
   findActiveSlot,
   findBookingById,
   findBookingsByUser,
   findBookingsForOwner,
+  updateBookingById,
   updateBookingStatus,
 } from "../models/bookingModel.js";
 
 const DECOR_PACKAGE_NPR = 65000;
 const VAT_RATE = 0.13;
 const ADVANCE_RATE = 0.2;
+
+function calculateTariff(venue, guestCount, includeCatering, includeDecor) {
+  const baseAmountNpr = Number(venue.base_price_npr);
+  const cateringAmountNpr = includeCatering
+    ? guestCount * Number(venue.price_per_plate_npr)
+    : 0;
+  const decorAmountNpr = includeDecor ? DECOR_PACKAGE_NPR : 0;
+  const subtotal = baseAmountNpr + cateringAmountNpr + decorAmountNpr;
+  const vatAmountNpr = Math.round(subtotal * VAT_RATE);
+  const totalAmountNpr = subtotal + vatAmountNpr;
+  const advanceAmountNpr = Math.round(totalAmountNpr * ADVANCE_RATE);
+
+  return {
+    baseAmountNpr,
+    cateringAmountNpr,
+    decorAmountNpr,
+    vatAmountNpr,
+    totalAmountNpr,
+    advanceAmountNpr,
+  };
+}
 
 export async function listBookings(req, res) {
   if (req.userRole === "owner" || req.userRole === "admin") {
@@ -116,16 +139,12 @@ export async function createVenueBooking(req, res) {
 
   const includeCatering = req.body.includeCatering !== false;
   const includeDecor = req.body.includeDecor !== false;
-
-  const baseAmountNpr = Number(venue.base_price_npr);
-  const cateringAmountNpr = includeCatering
-    ? guestCount * Number(venue.price_per_plate_npr)
-    : 0;
-  const decorAmountNpr = includeDecor ? DECOR_PACKAGE_NPR : 0;
-  const subtotal = baseAmountNpr + cateringAmountNpr + decorAmountNpr;
-  const vatAmountNpr = Math.round(subtotal * VAT_RATE);
-  const totalAmountNpr = subtotal + vatAmountNpr;
-  const advanceAmountNpr = Math.round(totalAmountNpr * ADVANCE_RATE);
+  const tariff = calculateTariff(
+    venue,
+    guestCount,
+    includeCatering,
+    includeDecor,
+  );
 
   const booking = await createBooking({
     venueId,
@@ -136,12 +155,7 @@ export async function createVenueBooking(req, res) {
     guestCount,
     includeCatering,
     includeDecor,
-    baseAmountNpr,
-    cateringAmountNpr,
-    decorAmountNpr,
-    vatAmountNpr,
-    totalAmountNpr,
-    advanceAmountNpr,
+    ...tariff,
     notes: typeof req.body.notes === "string" ? req.body.notes.trim() : "",
   });
 
@@ -149,6 +163,119 @@ export async function createVenueBooking(req, res) {
     message: "Slot locked with 20% advance escrow request",
     booking,
   });
+}
+
+export async function updateVenueBooking(req, res) {
+  const id = Number(req.params.id);
+  const existing = await findBookingById(id);
+  if (!existing) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  const isOwnerOfBooking = existing.user_id === req.userId;
+  const isAdmin = req.userRole === "admin";
+  if (!isOwnerOfBooking && !isAdmin) {
+    throw new AppError("Forbidden: you can only edit your own bookings", 403);
+  }
+
+  if (!isAdmin && existing.status !== "pending") {
+    throw new AppError("Only pending bookings can be edited by users", 400);
+  }
+
+  const mergedPayload = {
+    venueId: existing.venue_id,
+    eventType: req.body.eventType ?? existing.event_type,
+    eventDate: req.body.eventDate ?? existing.event_date.toISOString().split("T")[0],
+    shift: req.body.shift ?? existing.shift,
+    guestCount: req.body.guestCount ?? existing.guest_count,
+  };
+
+  const error = validateBooking(mergedPayload);
+  if (error) {
+    throw new AppError(error, 400);
+  }
+
+  const venue = await findVenueById(existing.venue_id);
+  if (!venue) {
+    throw new AppError("Venue not found", 404);
+  }
+
+  const guestCount = Number(mergedPayload.guestCount);
+  if (guestCount > venue.capacity_max) {
+    throw new AppError(
+      `Guest count exceeds maximum capacity (${venue.capacity_max}) for this venue`,
+      400,
+    );
+  }
+
+  const conflicting = await findActiveSlot(
+    existing.venue_id,
+    mergedPayload.eventDate,
+    mergedPayload.shift,
+    id,
+  );
+  if (conflicting) {
+    throw new AppError(
+      "This venue slot is already reserved or under hold for that date and shift",
+      409,
+    );
+  }
+
+  const includeCatering =
+    req.body.includeCatering !== undefined
+      ? Boolean(req.body.includeCatering)
+      : existing.include_catering;
+  const includeDecor =
+    req.body.includeDecor !== undefined
+      ? Boolean(req.body.includeDecor)
+      : existing.include_decor;
+
+  const tariff = calculateTariff(
+    venue,
+    guestCount,
+    includeCatering,
+    includeDecor,
+  );
+
+  const updated = await updateBookingById(id, {
+    eventType: String(mergedPayload.eventType).trim(),
+    eventDate: mergedPayload.eventDate,
+    shift: mergedPayload.shift,
+    guestCount,
+    includeCatering,
+    includeDecor,
+    ...tariff,
+    notes:
+      typeof req.body.notes === "string"
+        ? req.body.notes.trim()
+        : existing.notes || "",
+  });
+
+  res.json({ message: "Booking updated successfully", booking: updated });
+}
+
+export async function deleteVenueBooking(req, res) {
+  const id = Number(req.params.id);
+  const existing = await findBookingById(id);
+  if (!existing) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  const isOwnerOfBooking = existing.user_id === req.userId;
+  const isAdmin = req.userRole === "admin";
+  if (!isOwnerOfBooking && !isAdmin) {
+    throw new AppError("Forbidden: you can only delete your own bookings", 403);
+  }
+
+  if (!isAdmin && existing.status === "approved") {
+    throw new AppError(
+      "Approved bookings cannot be deleted directly by clients; cancel or contact admin",
+      400,
+    );
+  }
+
+  const deleted = await deleteBookingById(id);
+  res.json({ message: "Booking deleted successfully", booking: deleted });
 }
 
 export async function changeBookingStatus(req, res) {
@@ -164,7 +291,10 @@ export async function changeBookingStatus(req, res) {
   }
 
   if (req.userRole !== "admin" && booking.owner_id !== req.userId) {
-    throw new AppError("You can only manage reservations for your own venues", 403);
+    throw new AppError(
+      "You can only manage reservations for your own venues",
+      403,
+    );
   }
 
   const updated = await updateBookingStatus(id, status);

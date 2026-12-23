@@ -1,0 +1,12 @@
+$kind: http-request
+description: "Update user profile (supports multipart/form-data profilePicture upload)"
+url: http://localhost:8000/api/profile
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "name": "Pooja Shrestha",
+      "phone": "+977 9841893210"
+    }
+order: 2000

@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Admin delete user account"
+url: http://localhost:8000/api/admin/users/5
+method: DELETE
+order: 8000

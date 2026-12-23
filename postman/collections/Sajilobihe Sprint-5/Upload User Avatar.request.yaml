@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Upload user avatar image (Protected multipart field: file)"
+url: http://localhost:8000/api/upload/avatar
+method: POST
+order: 3500

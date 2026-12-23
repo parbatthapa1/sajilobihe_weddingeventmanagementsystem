@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Admin update user details and role"
+url: http://localhost:8000/api/admin/users/2
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "name": "Updated User Name",
+      "phone": "+977 9841229901",
+      "role": "owner"
+    }
+order: 7500

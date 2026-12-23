@@ -4,91 +4,87 @@ import { formatNpr } from "../../utils/api";
 
 export default function VenueCard({ venue, onBookClick }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-sm">
-      <div className="relative h-48 overflow-hidden bg-slate-200">
+    <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#DDD4C5] bg-white transition-[border-color,box-shadow] duration-[180ms] ease-out hover:border-[#C7BCA9] hover:shadow-[0_2px_8px_rgba(24,24,27,0.06)]">
+      <Link
+        to={`/venues/${venue.id}`}
+        className="block aspect-[16/10] overflow-hidden border-b border-[#DDD4C5] bg-[#EAE2D4]"
+      >
         <img
           src={venue.image_url}
-          alt={venue.name}
-          className="h-full w-full object-cover"
+          alt={`${venue.name} in ${venue.city}`}
+          className="h-full w-full object-cover transition-transform duration-[180ms] ease-out hover:scale-[1.02]"
           loading="lazy"
         />
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-          <span className="rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-            {venue.badge}
-          </span>
-          <span className="rounded-md bg-white/95 px-2 py-0.5 text-xs font-semibold text-slate-800">
-            Rating {venue.rating} ({venue.review_count})
-          </span>
-        </div>
-      </div>
+      </Link>
 
-      <div className="flex flex-1 flex-col p-4">
-        <Link
-          to={`/venues/${venue.id}`}
-          className="text-lg font-bold text-slate-900 hover:text-brand-600"
-        >
-          {venue.name}
-        </Link>
-        <p className="mt-0.5 text-xs font-medium text-slate-500">
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-[14px] leading-5 text-[#52525B]">
+          {venue.city} · {venue.style}
+        </p>
+
+        <h3 className="mt-1 font-['Newsreader',Georgia,serif] text-[20px] leading-7 font-semibold text-[#18181B]">
+          <Link
+            to={`/venues/${venue.id}`}
+            className="hover:underline underline-offset-4"
+          >
+            {venue.name}
+          </Link>
+        </h3>
+
+        <p className="mt-1 text-[14px] leading-5 text-[#52525B]">
           {venue.address}
         </p>
-        <p className="mt-2 line-clamp-2 text-xs text-slate-600">
-          {venue.description}
+
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#DDD4C5] pt-4 text-[14px] leading-5">
+          <div>
+            <dt className="text-[#52525B]">Guest capacity</dt>
+            <dd className="mt-1 tabular-nums font-medium text-[#18181B]">
+              {venue.capacity_min}–{venue.capacity_max}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[#52525B]">Parking</dt>
+            <dd className="mt-1 truncate font-medium text-[#18181B]">
+              {venue.parking_capacity}
+            </dd>
+          </div>
+        </dl>
+
+        <p className="mt-3 text-[14px] leading-5 text-[#52525B]">
+          Catering: <span className="text-[#18181B]">{venue.catering_style}</span>
         </p>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
-          <div>
-            <p className="text-slate-500">Capacity</p>
-            <p className="font-semibold text-slate-900">
-              {venue.capacity_min} - {venue.capacity_max}
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-500">Parking</p>
-            <p className="truncate font-semibold text-slate-900">
-              {venue.parking_capacity}
-            </p>
-          </div>
-        </div>
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#DDD4C5] pt-4">
+            <div>
+              <p className="text-[14px] leading-5 text-[#52525B]">
+                Starting base hall
+              </p>
+              <p className="tabular-nums text-[20px] leading-7 font-semibold text-[#18181B]">
+                {formatNpr(venue.base_price_npr)}
+              </p>
+              <p className="tabular-nums text-[14px] leading-5 text-[#52525B]">
+                {formatNpr(venue.price_per_plate_npr)} / plate
+              </p>
+            </div>
 
-        {Array.isArray(venue.highlights) && venue.highlights.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {venue.highlights.slice(0, 3).map((item) => (
-              <span
-                key={item}
-                className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                as={Link}
+                to={`/venues/${venue.id}`}
+                variant="outline"
+                className="min-h-12 px-3 text-[14px]"
               >
-                {item}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-auto flex items-end justify-between gap-2 border-t border-slate-100 pt-4 mt-4">
-          <div>
-            <p className="text-[11px] text-slate-500">Base Charge</p>
-            <p className="text-base font-bold text-slate-900">
-              {formatNpr(venue.base_price_npr)}
-              <span className="text-xs font-normal text-slate-500"> / day</span>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-9 px-3 text-xs"
-              onClick={() => onBookClick(venue)}
-            >
-              Slots
-            </Button>
-            <Button
-              type="button"
-              className="min-h-9 px-3 text-xs"
-              onClick={() => onBookClick(venue)}
-            >
-              Book Now
-            </Button>
+                Details
+              </Button>
+              <Button
+                type="button"
+                className="min-h-12 px-4 text-[14px]"
+                onClick={() => onBookClick(venue)}
+              >
+                Check slot
+              </Button>
+            </div>
           </div>
         </div>
       </div>

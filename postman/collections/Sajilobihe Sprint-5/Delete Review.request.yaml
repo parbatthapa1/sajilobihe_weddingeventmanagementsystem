@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Delete a venue review (Author or Admin)"
+url: http://localhost:8000/api/reviews/1
+method: DELETE
+order: 6500

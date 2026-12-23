@@ -6,6 +6,8 @@ import Alert from "../components/ui/Alert";
 import CalendarView from "../components/dashboard/CalendarView";
 import ReceiptModal from "../components/dashboard/ReceiptModal";
 import VenueFormModal from "../components/dashboard/VenueFormModal";
+import BookingEditModal from "../components/dashboard/BookingEditModal";
+import AdminUserModal from "../components/dashboard/AdminUserModal";
 import {
   BookingVenuesPanel,
   CategoriesPanel,
@@ -40,6 +42,11 @@ export default function Dashboard() {
   const [venueStyleFilter, setVenueStyleFilter] = useState("All");
   const [venueViewMode, setVenueViewMode] = useState("table");
   const [venueModal, setVenueModal] = useState({ open: false, venue: null });
+  const [bookingEditModal, setBookingEditModal] = useState(null);
+  const [adminUserModal, setAdminUserModal] = useState({
+    open: false,
+    user: null,
+  });
   const [selectedReceipt, setSelectedReceipt] = useState(null);
   const [bookingModalVenue, setBookingModalVenue] = useState(null);
   const [adminUsers, setAdminUsers] = useState([]);
@@ -170,6 +177,38 @@ export default function Dashboard() {
       await refreshDashboard();
     } catch (err) {
       setError(err.message || "Could not delete venue");
+    }
+  }
+
+  async function handleDeleteBooking(booking) {
+    if (!window.confirm(`Delete booking #${booking.booking_code}?`)) {
+      return;
+    }
+    setError("");
+    setStatusMessage("");
+    try {
+      await apiRequest(`/api/bookings/${booking.id}`, { method: "DELETE" });
+      setStatusMessage(`Booking #${booking.booking_code} deleted.`);
+      await refreshDashboard();
+    } catch (err) {
+      setError(err.message || "Could not delete booking");
+    }
+  }
+
+  async function handleDeleteAdminUser(targetUser) {
+    if (!window.confirm(`Delete user "${targetUser.name}"?`)) {
+      return;
+    }
+    setError("");
+    setStatusMessage("");
+    try {
+      await apiRequest(`/api/admin/users/${targetUser.id}`, {
+        method: "DELETE",
+      });
+      setStatusMessage(`User "${targetUser.name}" deleted.`);
+      setAdminUsers((prev) => prev.filter((u) => u.id !== targetUser.id));
+    } catch (err) {
+      setError(err.message || "Could not delete user");
     }
   }
 
@@ -309,8 +348,8 @@ export default function Dashboard() {
   }[activeTab];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50">
-      <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F4EFE6]">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col lg:flex-row">
         {/* Left Sidebar (Matching Figma 8-Item Navigation + System) */}
         <aside className="flex w-full flex-col justify-between border-b border-slate-200 bg-white p-4 lg:min-h-[calc(100vh-4rem)] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
           <div>
@@ -372,9 +411,17 @@ export default function Dashboard() {
 
           <div className="mt-6 hidden rounded-lg border border-slate-200 bg-slate-50 p-3 lg:block">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
-                {initials}
-              </div>
+              {user.profile_picture ? (
+                <img
+                  src={user.profile_picture}
+                  alt={user.name}
+                  className="h-9 w-9 shrink-0 rounded-full border border-slate-200 object-cover"
+                />
+              ) : (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
+                  {initials}
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold text-slate-900">
                   {user.name}
@@ -384,14 +431,22 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div className="mt-2.5">
+            <div className="mt-2.5 flex gap-2">
+              <Button
+                as={Link}
+                to="/profile"
+                variant="outline"
+                className="min-h-8 flex-1 px-2 text-xs"
+              >
+                My Profile
+              </Button>
               <Button
                 as={Link}
                 to="/venues"
                 variant="outline"
-                className="min-h-8 w-full px-2 text-xs"
+                className="min-h-8 flex-1 px-2 text-xs"
               >
-                View Public Site
+                Venues
               </Button>
             </div>
           </div>
@@ -409,7 +464,7 @@ export default function Dashboard() {
               className="min-h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-brand-600 focus:bg-white sm:max-w-sm"
             />
             <div className="flex items-center justify-between gap-3 text-xs text-slate-600 sm:justify-end">
-              <span className="rounded bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 capitalize">
+              <span className="font-medium text-slate-600 capitalize">
                 Role: {user.role}
               </span>
               <span className="font-medium text-slate-700">{user.name}</span>
@@ -554,7 +609,6 @@ export default function Dashboard() {
           {activeTab === "reports" && (
             <ReportsPanel
               bookings={bookings}
-              venues={venues}
               onExportCsv={handleExportCsv}
             />
           )}
@@ -688,10 +742,8 @@ export default function Dashboard() {
                                   {v.address}
                                 </p>
                               </td>
-                              <td className="px-4 py-3 text-xs">
-                                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-                                  {v.style}
-                                </span>
+                              <td className="px-4 py-3 text-xs text-slate-700">
+                                {v.style}
                               </td>
                               <td className="px-4 py-3 text-xs text-slate-700">
                                 {v.city}
@@ -844,22 +896,33 @@ export default function Dashboard() {
                       Registered Users &amp; Permissions
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Assign Client, Owner, or Admin access levels.
+                      Create, update, assign roles, or delete user accounts.
                     </p>
                   </div>
-                  <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                    Total Users: {filteredUsers.length}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                      Total Users: {filteredUsers.length}
+                    </span>
+                    <Button
+                      type="button"
+                      className="min-h-9 px-3 text-xs"
+                      onClick={() =>
+                        setAdminUserModal({ open: true, user: null })
+                      }
+                    >
+                      + Add New User
+                    </Button>
+                  </div>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                  <table className="w-full min-w-[760px] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                         <th className="px-5 py-3">User ID</th>
-                        <th className="px-4 py-3">Name &amp; Email</th>
+                        <th className="px-4 py-3">User &amp; Avatar</th>
                         <th className="px-4 py-3">Terms Status</th>
                         <th className="px-4 py-3">Role</th>
-                        <th className="px-5 py-3 text-right">Change Role</th>
+                        <th className="px-5 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -869,10 +932,27 @@ export default function Dashboard() {
                             USR-{String(u.id).padStart(3, "0")}
                           </td>
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-slate-900">
-                              {u.name}
-                            </p>
-                            <p className="text-xs text-slate-500">{u.email}</p>
+                            <div className="flex items-center gap-2.5">
+                              {u.profile_picture ? (
+                                <img
+                                  src={u.profile_picture}
+                                  alt={u.name}
+                                  className="h-8 w-8 shrink-0 rounded-full border border-slate-200 object-cover"
+                                />
+                              ) : (
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">
+                                  {(u.name || "U")[0]}
+                                </span>
+                              )}
+                              <div>
+                                <p className="font-semibold text-slate-900">
+                                  {u.name}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {u.email}
+                                </p>
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-xs">
                             <span
@@ -886,11 +966,6 @@ export default function Dashboard() {
                             </span>
                           </td>
                           <td className="px-4 py-3">
-                            <span className="rounded bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">
-                              {u.role}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3 text-right">
                             <select
                               aria-label={`Change role for ${u.name}`}
                               value={u.role}
@@ -898,12 +973,36 @@ export default function Dashboard() {
                               onChange={(e) =>
                                 handleRoleChange(u.id, e.target.value)
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:opacity-50"
+                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 disabled:opacity-50"
                             >
                               <option value="client">Client</option>
                               <option value="owner">Owner</option>
                               <option value="admin">Admin</option>
                             </select>
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <div className="flex justify-end gap-1.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-8 px-2.5 text-xs"
+                                onClick={() =>
+                                  setAdminUserModal({ open: true, user: u })
+                                }
+                              >
+                                Edit
+                              </Button>
+                              {u.id !== user.id && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="min-h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                  onClick={() => handleDeleteAdminUser(u)}
+                                >
+                                  Delete
+                                </Button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1192,6 +1291,16 @@ export default function Dashboard() {
                                     </>
                                   )}
 
+                                  {!isOwnerOrAdmin && b.status === "pending" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setBookingEditModal(b)}
+                                      className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                    >
+                                      Edit
+                                    </button>
+                                  )}
+
                                   {!isOwnerOrAdmin &&
                                     (b.status === "pending" ||
                                       b.status === "approved") && (
@@ -1205,6 +1314,18 @@ export default function Dashboard() {
                                         Cancel
                                       </button>
                                     )}
+
+                                  {(user.role === "admin" ||
+                                    (b.user_id === user.id &&
+                                      b.status !== "approved")) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteBooking(b)}
+                                      className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                    >
+                                      Delete
+                                    </button>
+                                  )}
                                 </div>
                               </td>
                             </tr>
@@ -1216,65 +1337,9 @@ export default function Dashboard() {
                 </Card>
               </div>
 
-              {/* Right Column Breakdown & Upcoming Events (Figma Frame 2) */}
+              {/* Right Column Upcoming Events */}
               {activeTab === "overview" && (
                 <div className="space-y-5 lg:col-span-4">
-                  <Card>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Popular Categories
-                    </h3>
-                    <div className="mt-3 space-y-3 text-xs">
-                      {Object.entries(styleCounts).map(([style, count]) => {
-                        const pct = venues.length
-                          ? Math.round((count / venues.length) * 100)
-                          : 0;
-                        return (
-                          <div key={style}>
-                            <div className="flex justify-between font-medium text-slate-700">
-                              <span>{style}</span>
-                              <span>{pct}%</span>
-                            </div>
-                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                              <div
-                                className="h-full rounded-full bg-brand-600"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Card>
-
-                  <Card>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Venues by Location
-                    </h3>
-                    <div className="mt-3 space-y-3 text-xs">
-                      {Object.entries(cityCounts).map(([city, count]) => {
-                        const pct = venues.length
-                          ? Math.round((count / venues.length) * 100)
-                          : 0;
-                        return (
-                          <div key={city}>
-                            <div className="flex justify-between font-medium text-slate-700">
-                              <span>{city}</span>
-                              <span>
-                                {count} ({pct}%)
-                              </span>
-                            </div>
-                            <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100">
-                              <div
-                                className="h-full rounded-full bg-slate-700"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </Card>
-
                   <Card>
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-slate-900">
@@ -1326,6 +1391,32 @@ export default function Dashboard() {
             setVenueModal({ open: false, venue: null });
             setStatusMessage(data.message || "Venue saved.");
             refreshDashboard();
+          }}
+        />
+      )}
+
+      {bookingEditModal && (
+        <BookingEditModal
+          booking={bookingEditModal}
+          onClose={() => setBookingEditModal(null)}
+          onSaved={(data) => {
+            setBookingEditModal(null);
+            setStatusMessage(data.message || "Booking updated.");
+            refreshDashboard();
+          }}
+        />
+      )}
+
+      {adminUserModal.open && (
+        <AdminUserModal
+          initialUser={adminUserModal.user}
+          onClose={() => setAdminUserModal({ open: false, user: null })}
+          onSaved={(data) => {
+            setAdminUserModal({ open: false, user: null });
+            setStatusMessage(data.message || "User saved.");
+            apiRequest("/api/admin/users")
+              .then((res) => setAdminUsers(res.users || []))
+              .catch(() => {});
           }}
         />
       )}

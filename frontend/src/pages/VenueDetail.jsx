@@ -11,17 +11,22 @@ export default function VenueDetail() {
   const { id } = useParams();
   const [venue, setVenue] = useState(null);
   const [bookedSlots, setBookedSlots] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openModal, setOpenModal] = useState(false);
 
   useEffect(() => {
     let active = true;
-    apiRequest(`/api/venues/${id}`)
-      .then((data) => {
+    Promise.all([
+      apiRequest(`/api/venues/${id}`),
+      apiRequest(`/api/reviews?venueId=${id}`),
+    ])
+      .then(([venueData, reviewData]) => {
         if (active) {
-          setVenue(data.venue);
-          setBookedSlots(data.bookedSlots || []);
+          setVenue(venueData.venue);
+          setBookedSlots(venueData.bookedSlots || []);
+          setReviews(reviewData.reviews || []);
           setError("");
         }
       })
@@ -142,6 +147,45 @@ export default function VenueDetail() {
                   )}
               </div>
             </div>
+
+            <Card>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Client Reviews ({reviews.length})
+                </h2>
+                <Link
+                  to="/reviews"
+                  className="text-xs font-semibold text-brand-600 hover:underline"
+                >
+                  Write or Manage Reviews
+                </Link>
+              </div>
+              {reviews.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-500">
+                  No reviews yet for this venue.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {reviews.map((r) => (
+                    <div
+                      key={r.id}
+                      className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-slate-900">{r.title}</p>
+                        <span className="tabular-nums text-xs text-slate-600">
+                          Rating: {r.rating} / 5
+                        </span>
+                      </div>
+                      <p className="mt-1 text-slate-600">{r.comment}</p>
+                      <p className="mt-1.5 text-xs text-slate-500">
+                        By {r.author_name} ({r.author_role})
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
           </div>
 
           <div className="space-y-5">

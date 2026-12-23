@@ -1,0 +1,5 @@
+$kind: http-request
+description: "Upload venue banner image (Owner or Admin multipart field: file)"
+url: http://localhost:8000/api/upload/venue
+method: POST
+order: 3000

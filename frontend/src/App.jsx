@@ -5,6 +5,8 @@ import Venues from "./pages/Venues";
 import VenueDetail from "./pages/VenueDetail";
 import Catering from "./pages/Catering";
 import About from "./pages/About";
+import Reviews from "./pages/Reviews";
+import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Terms from "./pages/Terms";
@@ -19,7 +21,9 @@ export default function App() {
         <Route path="/venues" element={<Venues />} />
         <Route path="/venues/:id" element={<VenueDetail />} />
         <Route path="/catering" element={<Catering />} />
+        <Route path="/reviews" element={<Reviews />} />
         <Route path="/about" element={<About />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />

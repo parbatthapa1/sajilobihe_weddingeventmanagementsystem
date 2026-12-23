@@ -1,4 +1,5 @@
 import "dotenv/config";
+import path from "node:path";
 import express from "express";
 import cookieParser from "cookie-parser";
 
@@ -7,6 +8,9 @@ import venueRoutes from "./src/routes/venueRoutes.js";
 import bookingRoutes from "./src/routes/bookingRoutes.js";
 import termsRoutes from "./src/routes/termsRoutes.js";
 import adminRoutes from "./src/routes/adminRoutes.js";
+import uploadRoutes from "./src/routes/uploadRoutes.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import reviewRoutes from "./src/routes/reviewRoutes.js";
 
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -42,6 +46,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
 // Home Route
 app.get("/", (req, res) => {
@@ -70,6 +75,9 @@ app.use("/api/venues", venueRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/terms", termsRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 // Error Handling Middleware
 app.use(notFound);
