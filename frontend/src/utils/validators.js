@@ -32,7 +32,6 @@ export function validateRegister({
   password,
   confirmPassword,
   acceptedTerms,
-  profilePictureFile,
 }) {
   const errors = {};
   const trimmedName = (name || "").trim();
@@ -46,9 +45,6 @@ export function validateRegister({
   }
   if (phone && phone.trim().length > 0 && !PHONE_REGEX.test(phone.trim())) {
     errors.phone = "Enter a valid phone number (7-20 digits)";
-  }
-  if (!profilePictureFile) {
-    errors.profilePicture = "Profile picture is mandatory for user accounts";
   }
   if (!password || password.length < 8) {
     errors.password = "Password must be at least 8 characters";

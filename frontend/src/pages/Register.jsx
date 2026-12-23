@@ -24,8 +24,6 @@ export default function Register() {
     confirmPassword: "",
     acceptedTerms: false,
   });
-  const [profilePictureFile, setProfilePictureFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -48,43 +46,24 @@ export default function Register() {
     }
   }
 
-  function handlePictureChange(e) {
-    const file = e.target.files?.[0] || null;
-    setProfilePictureFile(file);
-    if (file) {
-      setPreviewUrl(URL.createObjectURL(file));
-    } else {
-      setPreviewUrl("");
-    }
-    if (errors.profilePicture) {
-      setErrors((prev) => {
-        const copy = { ...prev };
-        delete copy.profilePicture;
-        return copy;
-      });
-    }
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setServerError("");
-    const nextErrors = validateRegister({ ...form, profilePictureFile });
+    const nextErrors = validateRegister(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setSubmitting(true);
     try {
-      const formData = new FormData();
-      formData.append("name", form.name.trim());
-      formData.append("email", form.email.trim());
-      formData.append("phone", form.phone.trim());
-      formData.append("role", form.role);
-      formData.append("password", form.password);
-      formData.append("confirmPassword", form.confirmPassword);
-      formData.append("acceptedTerms", String(form.acceptedTerms));
-      formData.append("profilePicture", profilePictureFile);
-
-      await register(formData);
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        role: form.role,
+        password: form.password,
+        confirmPassword: form.confirmPassword,
+        acceptedTerms: form.acceptedTerms,
+      });
       navigate("/login", {
         state: {
           successMessage:
@@ -167,37 +146,6 @@ export default function Register() {
             <option value="client">Client (Planning an Event)</option>
             <option value="owner">Venue Owner (Managing a Venue)</option>
           </select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="profilePicture"
-            className="text-sm font-medium text-slate-700"
-          >
-            Profile Picture (Mandatory for Users)
-          </label>
-          <div className="flex items-center gap-3">
-            {previewUrl && (
-              <img
-                src={previewUrl}
-                alt="Profile preview"
-                className="h-11 w-11 shrink-0 rounded-full border border-slate-300 object-cover"
-              />
-            )}
-            <input
-              id="profilePicture"
-              name="profilePicture"
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={handlePictureChange}
-              className={`block w-full rounded-lg border bg-white px-3 py-2 text-xs text-slate-700 file:mr-2.5 file:rounded file:border-0 file:bg-brand-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-brand-700 ${
-                errors.profilePicture ? "border-red-500" : "border-slate-300"
-              }`}
-            />
-          </div>
-          {errors.profilePicture && (
-            <p className="text-xs text-red-600">{errors.profilePicture}</p>
-          )}
         </div>
 
         <PasswordInput

@@ -27,14 +27,6 @@ export async function register(req, res) {
       ? req.body.profilePicture.trim()
       : "";
 
-  // Profile picture is mandatory for regular users (client / owner)
-  if (!uploadedPicture) {
-    throw new AppError(
-      "Profile picture upload is mandatory for user registration",
-      400,
-    );
-  }
-
   const existing = await findByEmail(email);
   if (existing) {
     throw new AppError("Email already registered", 409);
