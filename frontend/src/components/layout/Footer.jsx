@@ -26,6 +26,9 @@ export default function Footer() {
           <Link to="/catering" className="hover:text-brand-600">
             Catering &amp; Decor
           </Link>
+          <Link to="/reviews" className="hover:text-brand-600">
+            Reviews &amp; Gallery
+          </Link>
           <Link to="/about" className="hover:text-brand-600">
             About &amp; RBAC
           </Link>

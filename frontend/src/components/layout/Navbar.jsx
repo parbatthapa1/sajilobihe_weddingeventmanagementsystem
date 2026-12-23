@@ -8,8 +8,9 @@ const navItems = [
   { label: "Home", to: "/" },
   { label: "Explore Venues", to: "/venues" },
   { label: "Catering & Decor", to: "/catering" },
+  { label: "Reviews & Gallery", to: "/reviews" },
   { label: "About & RBAC", to: "/about" },
-  { label: "Terms & Conditions", to: "/terms" },
+  { label: "Terms", to: "/terms" },
 ];
 
 export default function Navbar() {
@@ -23,6 +24,13 @@ export default function Navbar() {
     navigate("/");
   }
 
+  const initials = (user?.name || "U")
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
       <Container className="flex h-16 items-center justify-between gap-4">
@@ -35,7 +43,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 md:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -54,9 +62,26 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                {user.profile_picture ? (
+                  <img
+                    src={user.profile_picture}
+                    alt={user.name}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-white">
+                    {initials}
+                  </span>
+                )}
+                <span>Profile</span>
+              </Link>
               <Button as={Link} to="/dashboard" variant="outline">
                 {user.role === "admin"
                   ? "Admin Dashboard"
@@ -82,7 +107,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 md:hidden"
+          className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -91,7 +116,7 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+        <div className="border-t border-slate-200 bg-white lg:hidden">
           <Container className="flex flex-col gap-1 py-3">
             {navItems.map((item) => (
               <Link
@@ -108,11 +133,19 @@ export default function Navbar() {
                 <>
                   <Button
                     as={Link}
+                    to="/profile"
+                    variant="outline"
+                    onClick={() => setOpen(false)}
+                  >
+                    Profile ({user.name})
+                  </Button>
+                  <Button
+                    as={Link}
                     to="/dashboard"
                     variant="outline"
                     onClick={() => setOpen(false)}
                   >
-                    Dashboard ({user.name})
+                    Dashboard
                   </Button>
                   <Button type="button" variant="ghost" onClick={handleLogout}>
                     Log out
