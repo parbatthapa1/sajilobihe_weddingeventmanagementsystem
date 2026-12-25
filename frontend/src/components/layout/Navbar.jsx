@@ -7,10 +7,11 @@ import { useAuth } from "../../context/useAuth";
 const navItems = [
   { label: "Home", to: "/" },
   { label: "Venues", to: "/venues" },
-  { label: "Catering & Decor", to: "/catering" },
-  { label: "Gallery", to: "/reviews" },
-  { label: "About", to: "/about" },
-  { label: "Terms", to: "/terms" },
+  { label: "Services", to: "/services" },
+  { label: "Packages", to: "/packages" },
+  { label: "Dresses", to: "/dress-rental" },
+  { label: "Saait 2083", to: "/saait" },
+  { label: "Plan", to: "/plan" },
 ];
 
 export default function Navbar() {
@@ -34,26 +35,17 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#DDD4C5] bg-white shadow-[0_2px_8px_rgba(24,24,27,0.04)]">
       <Container className="flex min-h-16 items-center justify-between gap-4 py-3">
-        <Link to="/" className="flex items-center gap-3 whitespace-nowrap">
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#DDD4C5] bg-[#F4EFE6] font-['Newsreader',Georgia,serif] text-[20px] font-semibold text-[#18181B]"
-          >
-            S
-          </span>
-          <span className="flex flex-col">
-            <span className="font-['Newsreader',Georgia,serif] text-[20px] leading-6 font-semibold tracking-tight text-[#18181B]">
-              Sajilobihe
-            </span>
-            <span className="text-[14px] leading-4 text-[#52525B]">
-              Wedding Hall Booking, Nepal
-            </span>
-          </span>
+        <Link to="/" className="flex shrink-0 items-center">
+          <img
+            src="/images/sajilobihe-logo.png"
+            alt="Sajilobihe — Wedding Hall Booking, Nepal"
+            className="h-10 w-auto object-contain sm:h-11"
+          />
         </Link>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 lg:flex"
+          className="hidden items-center gap-4 lg:flex xl:gap-6"
         >
           {navItems.map((item) => (
             <NavLink
