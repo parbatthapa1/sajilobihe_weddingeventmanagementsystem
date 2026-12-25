@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import Card from "../ui/Card";
 import { apiRequest } from "../../utils/api";
 
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-export default function CalendarView({ venues = [], onBookVenue }) {
+export default function CalendarView({ venues = [], canBook = true, onBookVenue }) {
   const [selectedVenueId, setSelectedVenueId] = useState(
     venues[0]?.id ? String(venues[0].id) : "",
   );
@@ -66,12 +66,12 @@ export default function CalendarView({ venues = [], onBookVenue }) {
   const cells = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let day = 1; day <= daysInMonth; day++) cells.push(day);
+  while (cells.length % 7 !== 0) cells.push(null);
 
-  function badgeClass(status) {
-    if (status === "approved") return "bg-red-50 text-red-700 border-red-200";
-    if (status === "pending")
-      return "bg-amber-50 text-amber-800 border-amber-200";
-    return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  function statusClass(status) {
+    if (status === "approved") return "font-semibold text-red-700";
+    if (status === "pending") return "font-semibold text-amber-700";
+    return "text-slate-600";
   }
 
   function statusText(status) {
@@ -84,12 +84,12 @@ export default function CalendarView({ venues = [], onBookVenue }) {
     <Card>
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 lg:flex-row lg:items-center">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-brand-600 uppercase">
-            Schedule Calendar
-          </p>
-          <h2 className="mt-0.5 text-lg font-bold text-slate-900">
+          <h2 className="text-lg font-bold text-slate-900">
             Venue Slot Availability
           </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Day (8:00 AM–3:00 PM) and Evening (4:00 PM–11:00 PM) shift availability.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -112,17 +112,17 @@ export default function CalendarView({ venues = [], onBookVenue }) {
             <button
               type="button"
               onClick={() => setMonthOffset((m) => m - 1)}
-              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-slate-700 hover:bg-white"
+              className="cursor-pointer rounded px-2 py-1 text-xs font-medium text-slate-700 hover:bg-white"
             >
               Prev
             </button>
-            <span className="min-w-28 text-center text-xs font-semibold text-slate-900">
+            <span className="min-w-28 text-center tabular-nums text-xs font-semibold text-slate-900">
               {monthLabel}
             </span>
             <button
               type="button"
               onClick={() => setMonthOffset((m) => m + 1)}
-              className="cursor-pointer rounded px-2 py-1 text-xs font-bold text-slate-700 hover:bg-white"
+              className="cursor-pointer rounded px-2 py-1 text-xs font-medium text-slate-700 hover:bg-white"
             >
               Next
             </button>
@@ -130,42 +130,38 @@ export default function CalendarView({ venues = [], onBookVenue }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="font-semibold text-slate-600">Legend:</span>
-          <span className="inline-flex items-center gap-1.5 text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-            Open
+          <span>
+            <strong className="font-medium text-slate-700">Open:</strong> Available
           </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
-            Booked
+          <span>
+            <strong className="font-medium text-red-700">Booked:</strong> Confirmed
           </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-            Pending Hold
+          <span>
+            <strong className="font-medium text-amber-700">Hold:</strong> Pending approval
           </span>
         </div>
-        {loading && <span className="text-xs text-slate-500">Loading...</span>}
+        {loading && <span className="text-slate-500">Loading slots...</span>}
       </div>
 
-      <div className="mt-4 overflow-x-auto">
-        <div className="min-w-[640px]">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold tracking-wider text-slate-500">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+        <div className="min-w-[640px] bg-slate-200">
+          <div className="grid grid-cols-7 gap-px border-b border-slate-200 text-center text-xs font-semibold text-slate-600">
             {WEEKDAYS.map((w) => (
-              <div key={w} className="py-1.5">
+              <div key={w} className="bg-slate-50 py-2">
                 {w}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-7 gap-px">
             {cells.map((day, idx) => {
               if (!day) {
                 return (
                   <div
                     key={`empty-${idx}`}
-                    className="h-20 rounded-lg bg-slate-50"
+                    className="min-h-20 bg-slate-50"
                   />
                 );
               }
@@ -178,37 +174,31 @@ export default function CalendarView({ venues = [], onBookVenue }) {
               return (
                 <div
                   key={dateStr}
-                  className={`flex h-20 flex-col justify-between rounded-lg border p-2 ${
-                    isPast
-                      ? "border-slate-100 bg-slate-50 opacity-50"
-                      : "border-slate-200 bg-white"
+                  className={`flex min-h-20 flex-col justify-between p-2.5 ${
+                    isPast ? "bg-slate-50 text-slate-400" : "bg-white"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800">
+                    <span className="tabular-nums text-xs font-semibold text-slate-900">
                       {day}
                     </span>
-                    {!isPast && activeVenue && onBookVenue && (
+                    {!isPast && canBook && activeVenue && onBookVenue && (
                       <button
                         type="button"
                         onClick={() => onBookVenue(activeVenue)}
-                        className="cursor-pointer text-[10px] font-semibold text-brand-600 hover:underline"
+                        className="cursor-pointer text-xs font-medium text-brand-600 hover:underline"
                       >
                         Book
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-1 text-[10px] font-medium">
-                    <div
-                      className={`rounded border px-1.5 py-0.5 ${badgeClass(dayStatus)}`}
-                    >
-                      D: {statusText(dayStatus)}
+                  <div className="mt-2 space-y-0.5 tabular-nums text-xs">
+                    <div className={statusClass(dayStatus)}>
+                      Day: {statusText(dayStatus)}
                     </div>
-                    <div
-                      className={`rounded border px-1.5 py-0.5 ${badgeClass(eveStatus)}`}
-                    >
-                      E: {statusText(eveStatus)}
+                    <div className={statusClass(eveStatus)}>
+                      Eve: {statusText(eveStatus)}
                     </div>
                   </div>
                 </div>
