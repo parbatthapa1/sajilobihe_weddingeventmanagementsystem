@@ -79,4 +79,83 @@ export const seedVendors = [
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80",
   },
 
+  // 6 Bridal Makeup Artists
+  {
+    category: "makeup",
+    name: "Srijana Maharjan Bridal",
+    city: "Lalitpur",
+    specialty: "Traditional Nepali & Newari Bridal Look",
+    experienceYears: 9,
+    packagePriceNpr: 32000,
+    deliverables: "HD Bridal Makeup, Hair Styling, Haku Patasi & Veil Draping",
+    bio: "Known for long-wear traditional Nepali red bridal looks, precise eye definition, and gold sirbandi placement.",
+    contactPhone: "+977 9841903321",
+    imageUrl:
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    category: "makeup",
+    name: "Ananya KC Glam Studio",
+    city: "Kathmandu",
+    specialty: "HD Reception & Sangeet Glam",
+    experienceYears: 8,
+    packagePriceNpr: 38000,
+    deliverables: "Pre-Event Shade Trial, Airbrush Finish, Lashes & Dupatta Pinning",
+    bio: "Editorial reception hair and airbrush makeup designed to photograph evenly under chandelier and stage spotlights.",
+    contactPhone: "+977 9851245560",
+    imageUrl:
+      "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    category: "makeup",
+    name: "Rekha Gurung Artistry",
+    city: "Pokhara",
+    specialty: "Dewy Outdoor & Lakeside Bridal",
+    experienceYears: 7,
+    packagePriceNpr: 28000,
+    deliverables: "Skin Prep, Natural Glow Base, Floral Hair & Jewellery Setting",
+    bio: "Specializes in breathable skin-like finishes suited for open-air garden ceremonies and daytime Pokhara weddings.",
+    contactPhone: "+977 9846078122",
+    imageUrl:
+      "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    category: "makeup",
+    name: "Nikita Tuladhar Makeover",
+    city: "Kathmandu",
+    specialty: "Royal Lehenga & On-Venue Touchups",
+    experienceYears: 10,
+    packagePriceNpr: 42000,
+    deliverables: "Bridal Suite Service, Reception Look Refresh, Family Touchup",
+    bio: "On-location bridal team traveling directly to Kathmandu banquet suites with touchup support through phera and reception photos.",
+    contactPhone: "+977 9803114490",
+    imageUrl:
+      "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    category: "makeup",
+    name: "Prativa Prajapati Bridal",
+    city: "Bhaktapur",
+    specialty: "Heritage Courtyard & Sindoor Styling",
+    experienceYears: 6,
+    packagePriceNpr: 26000,
+    deliverables: "Bridal Makeup, Traditional Bun with Gajra, Lehenga Pleating",
+    bio: "Detailed bridal dressing, intricate floral hairpieces, and classic warm-toned palettes tailored for Bhaktapur morning ceremonies.",
+    contactPhone: "+977 9841762235",
+    imageUrl:
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    category: "makeup",
+    name: "Shreya Tamang Beauty Lounge",
+    city: "Lalitpur",
+    specialty: "Party Makeup & Bridesmaid Trio",
+    experienceYears: 5,
+    packagePriceNpr: 24000,
+    deliverables: "Soft-Matte Party Makeup, Curls or Updo, Saree Pinning",
+    bio: "Fast, coordinated styling sessions ideal for bridesmaids, mothers of the couple, and engagement or mehendi evenings.",
+    contactPhone: "+977 9813448870",
+    imageUrl:
+      "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=1000&q=80",
+  },
 ];
