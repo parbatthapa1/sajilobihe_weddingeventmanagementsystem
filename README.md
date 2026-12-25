@@ -1,4 +1,4 @@
-# Sajilobihe — Wedding Event & Venue Management System
+# Sajilobihe : Wedding Event & Venue Management System
 
 Sajilobihe is a full-stack web application for discovering, comparing, and reserving wedding venues and banquet halls across Nepal.
 
