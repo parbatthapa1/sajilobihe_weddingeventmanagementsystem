@@ -11,9 +11,13 @@ export default function Footer() {
     >
       <Container className="grid gap-8 md:grid-cols-12">
         <div className="md:col-span-6">
-          <p className="font-['Newsreader',Georgia,serif] text-[20px] leading-7 font-semibold text-[#18181B]">
-            Sajilobihe
-          </p>
+          <Link to="/" className="inline-block">
+            <img
+              src="/images/sajilobihe-logo.png"
+              alt="Sajilobihe — Wedding Hall Booking, Nepal"
+              className="h-10 w-auto object-contain"
+            />
+          </Link>
           <p className="mt-2 max-w-md text-[14px] leading-5 text-[#52525B]">
             Wedding event and venue reservation system across Kathmandu,
             Lalitpur, Pokhara, and Bhaktapur.
@@ -25,7 +29,7 @@ export default function Footer() {
 
         <div className="md:col-span-3">
           <h3 className="font-['DM_Sans',sans-serif] text-[14px] leading-5 font-medium text-[#18181B]">
-            Venues &amp; Rules
+            Explore Weddings
           </h3>
           <ul className="mt-3 flex flex-col gap-2 text-[14px] leading-5">
             <li>
@@ -38,10 +42,74 @@ export default function Footer() {
             </li>
             <li>
               <Link
+                to="/services"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                All Wedding Services
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/vendors"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Photographers &amp; Makeup
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/dress-rental"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Dress Rental
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/packages"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Wedding Packages
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/catering"
                 className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
               >
                 Catering &amp; Decor
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/saait"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Saait 2083 Calendar
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/plan"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Budget Planner
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-3">
+          <h3 className="font-['DM_Sans',sans-serif] text-[14px] leading-5 font-medium text-[#18181B]">
+            Platform &amp; Accounts
+          </h3>
+          <ul className="mt-3 flex flex-col gap-2 text-[14px] leading-5">
+            <li>
+              <Link
+                to="/join"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                List Your Venue / Service
               </Link>
             </li>
             <li>
@@ -52,22 +120,6 @@ export default function Footer() {
                 Reviews &amp; Gallery
               </Link>
             </li>
-            <li>
-              <Link
-                to="/terms"
-                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
-              >
-                Terms &amp; Conditions
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div className="md:col-span-3">
-          <h3 className="font-['DM_Sans',sans-serif] text-[14px] leading-5 font-medium text-[#18181B]">
-            Accounts
-          </h3>
-          <ul className="mt-3 flex flex-col gap-2 text-[14px] leading-5">
             <li>
               <Link
                 to="/login"
@@ -90,6 +142,14 @@ export default function Footer() {
                 className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
               >
                 About &amp; Access Roles
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/terms"
+                className="transition-colors duration-[180ms] ease-out hover:text-[#18181B] hover:underline"
+              >
+                Terms &amp; Conditions
               </Link>
             </li>
             <li>
