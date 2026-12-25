@@ -11,6 +11,7 @@ import adminRoutes from "./src/routes/adminRoutes.js";
 import uploadRoutes from "./src/routes/uploadRoutes.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import reviewRoutes from "./src/routes/reviewRoutes.js";
+import vendorRoutes from "./src/routes/vendorRoutes.js";
 
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -78,6 +79,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/vendors", vendorRoutes);
 
 // Error Handling Middleware
 app.use(notFound);
