@@ -23,6 +23,26 @@ import {
   insertReview,
 } from "../models/reviewModel.js";
 import { seedVenues } from "../data/venueData.js";
+import {
+  countVendors,
+  createVendorTables,
+  insertVendor,
+} from "../models/vendorModel.js";
+import { seedVendors } from "../data/vendorData.js";
+import {
+  countDresses,
+  countExtraServices,
+  countPackages,
+  createWeddingExtrasTables,
+  insertDress,
+  insertExtraService,
+  insertPackage,
+} from "../models/weddingExtrasModel.js";
+import {
+  SEED_DRESSES,
+  SEED_PACKAGES,
+  SEED_SERVICES,
+} from "../data/weddingExtrasData.js";
 
 function futureDateStr(daysAhead) {
   const d = new Date();
@@ -103,7 +123,7 @@ async function seedInitialData() {
   const totalVenues = await countVenues();
   if (totalVenues === 0) {
     for (const venue of seedVenues) {
-      await insertVenue({ ...venue, ownerId: owner.id });
+      await insertVenue({ ...venue, ownerId: null });
     }
     console.log(`Seeded ${seedVenues.length} wedding venues`);
   } else {
@@ -122,6 +142,11 @@ async function seedInitialData() {
         ],
       );
     }
+    const seedNames = seedVenues.map((v) => v.name);
+    await pool.query(
+      "UPDATE venues SET owner_id = NULL WHERE name = ANY($1::text[]) AND owner_id = $2",
+      [seedNames, owner.id],
+    );
   }
 
   const totalBookings = await countBookings();
@@ -262,6 +287,37 @@ async function seedInitialData() {
       );
     }
   }
+
+  const totalVendors = await countVendors();
+  if (totalVendors === 0) {
+    for (const vendor of seedVendors) {
+      await insertVendor(vendor);
+    }
+    console.log(
+      `Seeded ${seedVendors.length} wedding photographers & makeup artists`,
+    );
+  }
+
+  if ((await countPackages()) === 0) {
+    for (const pkg of SEED_PACKAGES) {
+      await insertPackage(pkg);
+    }
+    console.log(`Seeded ${SEED_PACKAGES.length} wedding packages`);
+  }
+
+  if ((await countDresses()) === 0) {
+    for (const dress of SEED_DRESSES) {
+      await insertDress(dress);
+    }
+    console.log(`Seeded ${SEED_DRESSES.length} wedding dress rentals`);
+  }
+
+  if ((await countExtraServices()) === 0) {
+    for (const svc of SEED_SERVICES) {
+      await insertExtraService(svc);
+    }
+    console.log(`Seeded ${SEED_SERVICES.length} wedding service providers`);
+  }
 }
 
 export async function initDb() {
@@ -271,5 +327,7 @@ export async function initDb() {
   await createVenuesTable();
   await createBookingsTable();
   await createReviewsTable();
+  await createVendorTables();
+  await createWeddingExtrasTables();
   await seedInitialData();
 }
