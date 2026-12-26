@@ -5,7 +5,7 @@ import {
   logout,
   me,
 } from "../controllers/authController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { optionalAuth, protect } from "../middleware/authMiddleware.js";
 import { uploadAvatar } from "../middleware/uploadMiddleware.js";
 
 const router = Router();
@@ -13,7 +13,7 @@ const router = Router();
 router.post("/register", uploadAvatar.single("profilePicture"), register);
 router.post("/login", login);
 router.post("/logout", logout);
-router.get("/me", protect, me);
-router.post("/me", protect, me);
+router.get("/me", optionalAuth, me);
+router.post("/me", optionalAuth, me);
 
 export default router;
