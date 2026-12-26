@@ -122,13 +122,16 @@ export async function findBookingsByUser(userId) {
 }
 
 export async function findBookingsForOwner(ownerId, isAdmin = false) {
-  const where = isAdmin ? "" : "WHERE v.owner_id = $1";
+  const where = isAdmin
+    ? ""
+    : "WHERE (v.owner_id = $1 OR v.owner_id IS NULL OR b.user_id = $1)";
   const params = isAdmin ? [] : [ownerId];
   const result = await pool.query(
     `SELECT b.*,
             TO_CHAR(b.event_date, 'YYYY-MM-DD') AS event_date_str,
             v.name AS venue_name,
             v.city AS venue_city,
+            v.owner_id AS venue_owner_id,
             u.name AS client_name,
             u.email AS client_email,
             u.phone AS client_phone
