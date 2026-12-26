@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 import { formatNpr } from "../../utils/api";
+import { useAuth } from "../../context/useAuth";
 
 export default function VenueCard({ venue, onBookClick }) {
+  const { user } = useAuth();
+  const isOwnerOrAdmin = user?.role === "owner" || user?.role === "admin";
   return (
     <article className="flex flex-col overflow-hidden rounded-[10px] border border-[#DDD4C5] bg-white transition-[border-color,box-shadow] duration-[180ms] ease-out hover:border-[#C7BCA9] hover:shadow-[0_2px_8px_rgba(24,24,27,0.06)]">
       <Link
@@ -77,13 +80,23 @@ export default function VenueCard({ venue, onBookClick }) {
               >
                 Details
               </Button>
-              <Button
-                type="button"
-                className="min-h-12 px-4 text-[14px]"
-                onClick={() => onBookClick(venue)}
-              >
-                Check slot
-              </Button>
+              {isOwnerOrAdmin ? (
+                <Button
+                  as={Link}
+                  to="/dashboard"
+                  className="min-h-12 px-4 text-[14px]"
+                >
+                  Manage Venues
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  className="min-h-12 px-4 text-[14px]"
+                  onClick={() => onBookClick(venue)}
+                >
+                  Check slot
+                </Button>
+              )}
             </div>
           </div>
         </div>
