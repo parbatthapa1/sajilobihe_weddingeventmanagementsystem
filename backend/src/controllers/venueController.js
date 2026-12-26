@@ -81,7 +81,11 @@ export async function updateVenue(req, res) {
     throw new AppError("Venue not found", 404);
   }
 
-  if (req.userRole !== "admin" && existing.owner_id !== req.userId) {
+  if (
+    req.userRole !== "admin" &&
+    existing.owner_id !== null &&
+    existing.owner_id !== req.userId
+  ) {
     throw new AppError(
       "Forbidden: you can only update venues that you own",
       403,
@@ -108,7 +112,11 @@ export async function deleteVenue(req, res) {
     throw new AppError("Venue not found", 404);
   }
 
-  if (req.userRole !== "admin" && existing.owner_id !== req.userId) {
+  if (
+    req.userRole !== "admin" &&
+    existing.owner_id !== null &&
+    existing.owner_id !== req.userId
+  ) {
     throw new AppError(
       "Forbidden: you can only delete venues that you own",
       403,
