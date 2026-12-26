@@ -6,9 +6,12 @@ import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import BookingModal from "../components/landing/BookingModal";
 import { apiRequest, formatNpr } from "../utils/api";
+import { useAuth } from "../context/useAuth";
 
 export default function VenueDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const isOwnerOrAdmin = user?.role === "owner" || user?.role === "admin";
   const [venue, setVenue] = useState(null);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -205,13 +208,19 @@ export default function VenueDetail() {
                 <strong>{formatNpr(venue.price_per_plate_npr)}</strong> / plate
               </p>
 
-              <Button
-                type="button"
-                className="mt-5 w-full"
-                onClick={() => setOpenModal(true)}
-              >
-                Check Slots &amp; Book
-              </Button>
+              {isOwnerOrAdmin ? (
+                <Button as={Link} to="/dashboard" className="mt-5 w-full">
+                  Manage in Owner Portal
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  className="mt-5 w-full"
+                  onClick={() => setOpenModal(true)}
+                >
+                  Check Slots &amp; Book
+                </Button>
+              )}
 
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <p className="text-xs font-semibold text-slate-700">

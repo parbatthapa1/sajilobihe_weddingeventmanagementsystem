@@ -84,11 +84,15 @@ export async function login(req, res) {
 }
 
 export async function me(req, res) {
+  if (!req.userId) {
+    return res.json({ user: null });
+  }
+
   const user = await findById(req.userId);
   if (!user) {
     throw new AppError("User no longer exists", 401);
   }
-  res.json({ user });
+  return res.json({ user });
 }
 
 export function logout(req, res) {

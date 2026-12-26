@@ -4,6 +4,8 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
 import CalendarView from "../components/dashboard/CalendarView";
+import VendorServicesPanel from "../components/dashboard/VendorServicesPanel";
+import WeddingPlansPanel from "../components/dashboard/WeddingPlansPanel";
 import ReceiptModal from "../components/dashboard/ReceiptModal";
 import VenueFormModal from "../components/dashboard/VenueFormModal";
 import BookingEditModal from "../components/dashboard/BookingEditModal";
@@ -122,12 +124,14 @@ export default function Dashboard() {
     ...(user.role === "admin" ? [{ id: "rbac", label: "Users" }] : []),
     { id: "categories", label: "Categories" },
     { id: "inventories", label: "Venues" },
+    { id: "vendors", label: "Photo & Makeup" },
+    { id: "plans", label: "Dresses & Services" },
     { id: "locations", label: "Locations" },
     {
       id: "requests",
       label: isOwnerOrAdmin ? "Bookings" : "My Bookings",
     },
-    { id: "bookingVenues", label: "Booking Venues" },
+    ...(!isOwnerOrAdmin ? [{ id: "bookingVenues", label: "Quick Book Venue" }] : []),
     { id: "calendar", label: "Calendar & Slots" },
     { id: "reports", label: "Reports" },
   ];
@@ -343,6 +347,8 @@ export default function Dashboard() {
     requests: isOwnerOrAdmin ? "Bookings Management" : "My Bookings",
     bookingVenues: "Booking Venues",
     calendar: "Master Schedule Calendar",
+    vendors: "Photographers & Makeup Artists",
+    plans: "Dresses, Services & Wedding Plans",
     reports: "Reports & Analytics",
     settings: "Profile & RBAC Access",
   }[activeTab];
@@ -431,23 +437,19 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
-            <div className="mt-2.5 flex gap-2">
-              <Button
-                as={Link}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link
                 to="/profile"
-                variant="outline"
-                className="min-h-8 flex-1 px-2 text-xs"
+                className="flex h-8 min-w-0 items-center justify-center rounded-[6px] border border-[#DDD4C5] bg-white px-2 text-xs font-medium text-[#18181B] transition-colors hover:border-[#18181B] hover:bg-[#EAE2D4]"
               >
                 My Profile
-              </Button>
-              <Button
-                as={Link}
+              </Link>
+              <Link
                 to="/venues"
-                variant="outline"
-                className="min-h-8 flex-1 px-2 text-xs"
+                className="flex h-8 min-w-0 items-center justify-center rounded-[6px] border border-[#DDD4C5] bg-white px-2 text-xs font-medium text-[#18181B] transition-colors hover:border-[#18181B] hover:bg-[#EAE2D4]"
               >
                 Venues
-              </Button>
+              </Link>
             </div>
           </div>
         </aside>
@@ -617,14 +619,30 @@ export default function Dashboard() {
             <div className="mt-5">
               <CalendarView
                 venues={venues}
+                canBook={!isOwnerOrAdmin}
                 onBookVenue={(v) => setBookingModalVenue(v)}
               />
             </div>
           )}
 
+          {activeTab === "vendors" && <VendorServicesPanel user={user} />}
+          {activeTab === "plans" && <WeddingPlansPanel user={user} />}
+
           {/* Venue Management Tab (Figma Frame 7) */}
           {activeTab === "inventories" && (
             <div className="mt-5 space-y-4">
+              {user.role === "owner" &&
+                venues.filter(
+                  (v) => v.owner_id === user.id || v.owner_id === null,
+                ).length === 0 && (
+                  <Alert type="info">
+                    Your owner account currently owns 0 halls. Click{" "}
+                    <strong>+ Add New Venue</strong> to list your own hall (with
+                    Edit, Delete, and Booking Approval access), or log in with
+                    seeded host <strong>owner@sajilobihe.com</strong> to manage
+                    the 6 existing halls.
+                  </Alert>
+                )}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
                 <div className="flex flex-wrap items-center gap-4">
                   <span>
@@ -725,7 +743,8 @@ export default function Dashboard() {
                         {filteredVenues.map((v) => {
                           const canManageVenue =
                             user.role === "admin" ||
-                            (user.role === "owner" && v.owner_id === user.id);
+                            (user.role === "owner" &&
+                              (v.owner_id === user.id || v.owner_id === null));
                           return (
                             <tr key={v.id} className="hover:bg-slate-50">
                               <td className="px-4 py-3 font-mono text-xs text-slate-500">
@@ -761,35 +780,43 @@ export default function Dashboard() {
                               </td>
                               <td className="px-4 py-3 text-right">
                                 <div className="flex justify-end gap-1.5">
-                                  {canManageVenue && (
-                                    <>
+                                    {canManageVenue ? (
+                                      <>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          className="min-h-8 px-2.5 text-xs"
+                                          onClick={() =>
+                                            setVenueModal({ open: true, venue: v })
+                                          }
+                                        >
+                                          Edit
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          className="min-h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                          onClick={() => handleDeleteVenue(v)}
+                                        >
+                                          Delete
+                                        </Button>
+                                      </>
+                                    ) : isOwnerOrAdmin ? (
+                                      <Link
+                                        to={`/venues/${v.id}`}
+                                        className="rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                                      >
+                                        View
+                                      </Link>
+                                    ) : (
                                       <Button
                                         type="button"
-                                        variant="outline"
                                         className="min-h-8 px-2.5 text-xs"
-                                        onClick={() =>
-                                          setVenueModal({ open: true, venue: v })
-                                        }
+                                        onClick={() => setBookingModalVenue(v)}
                                       >
-                                        Edit
+                                        Book
                                       </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="min-h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
-                                        onClick={() => handleDeleteVenue(v)}
-                                      >
-                                        Delete
-                                      </Button>
-                                    </>
-                                  )}
-                                  <Button
-                                    type="button"
-                                    className="min-h-8 px-2.5 text-xs"
-                                    onClick={() => setBookingModalVenue(v)}
-                                  >
-                                    Book
-                                  </Button>
+                                    )}
                                 </div>
                               </td>
                             </tr>
@@ -804,7 +831,8 @@ export default function Dashboard() {
                   {filteredVenues.map((v) => {
                     const canManageVenue =
                       user.role === "admin" ||
-                      (user.role === "owner" && v.owner_id === user.id);
+                      (user.role === "owner" &&
+                        (v.owner_id === user.id || v.owner_id === null));
                     return (
                       <Card
                         key={v.id}
@@ -847,7 +875,7 @@ export default function Dashboard() {
                             {formatNpr(v.base_price_npr)}
                           </span>
                           <div className="flex flex-wrap gap-1.5">
-                            {canManageVenue && (
+                            {canManageVenue ? (
                               <>
                                 <Button
                                   type="button"
@@ -868,14 +896,24 @@ export default function Dashboard() {
                                   Delete
                                 </Button>
                               </>
+                            ) : isOwnerOrAdmin ? (
+                              <Button
+                                as={Link}
+                                to={`/venues/${v.id}`}
+                                variant="outline"
+                                className="min-h-8 px-2.5 text-xs"
+                              >
+                                View
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                className="min-h-8 px-2.5 text-xs"
+                                onClick={() => setBookingModalVenue(v)}
+                              >
+                                Book
+                              </Button>
                             )}
-                            <Button
-                              type="button"
-                              className="min-h-8 px-2.5 text-xs"
-                              onClick={() => setBookingModalVenue(v)}
-                            >
-                              Book
-                            </Button>
                           </div>
                         </div>
                       </Card>
@@ -1268,40 +1306,47 @@ export default function Dashboard() {
                                     Receipt
                                   </button>
 
-                                  {isOwnerOrAdmin && b.status === "pending" && (
-                                    <>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleOwnerDecision(b.id, "approved")
-                                        }
-                                        className="cursor-pointer rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-                                      >
-                                        Approve
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleOwnerDecision(b.id, "rejected")
-                                        }
-                                        className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
-                                      >
-                                        Reject
-                                      </button>
-                                    </>
-                                  )}
-
-                                  {!isOwnerOrAdmin && b.status === "pending" && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setBookingEditModal(b)}
-                                      className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                                    >
-                                      Edit
-                                    </button>
-                                  )}
+                                  {b.status === "pending" &&
+                                    (user.role === "admin" ||
+                                      (user.role === "owner" &&
+                                        (b.venue_owner_id === user.id ||
+                                          b.venue_owner_id === null))) && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleOwnerDecision(b.id, "approved")
+                                          }
+                                          className="cursor-pointer rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                                        >
+                                          Approve
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleOwnerDecision(b.id, "rejected")
+                                          }
+                                          className="cursor-pointer rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                        >
+                                          Reject
+                                        </button>
+                                      </>
+                                    )}
 
                                   {!isOwnerOrAdmin &&
+                                    b.user_id === user.id &&
+                                    b.status === "pending" && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setBookingEditModal(b)}
+                                        className="cursor-pointer rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                                      >
+                                        Edit
+                                      </button>
+                                    )}
+
+                                  {!isOwnerOrAdmin &&
+                                    b.user_id === user.id &&
                                     (b.status === "pending" ||
                                       b.status === "approved") && (
                                       <button

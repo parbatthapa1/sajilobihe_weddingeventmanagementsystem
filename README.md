@@ -15,21 +15,21 @@ web project wedding/
 │   ├── uploads/              # Uploaded avatars, venue banners, and review photos
 │   └── src/
 │       ├── config/           # PostgreSQL pool & automatic DB/table/RBAC seeding
-│       ├── controllers/      # auth, profile, upload, venue, booking, review, terms, admin
-│       ├── data/             # Fictional Nepali wedding venue seed data
-│       ├── middleware/       # protect (JWT), restrictTo (RBAC), multer upload, logger, errorHandler
-│       ├── models/           # SQL queries for users, venues, bookings, reviews
-│       ├── routes/           # /api/auth, /api/profile, /api/upload, /api/venues, /api/bookings, /api/reviews, /api/terms, /api/admin
+│       ├── controllers/      # auth, profile, upload, venue, booking, review, terms, admin, vendor, weddingExtras
+│       ├── data/             # Nepali wedding venues, photographers, makeup artists, packages, dresses, Saait 2083
+│       ├── middleware/       # protect (JWT), optionalAuth, restrictTo (RBAC), multer upload, logger, errorHandler
+│       ├── models/           # SQL queries for users, venues, bookings, reviews, vendors, packages/dresses/services
+│       ├── routes/           # /api/auth, /api/profile, /api/upload, /api/venues, /api/bookings, /api/reviews, /api/terms, /api/admin, /api/vendors, /api/extras
 │       ├── scripts/          # DB utility scripts (showUsers, resetUsers)
 │       └── utils/            # AppError, JWT token helpers, strict validators
 └── frontend/                 # React 19 + Vite + Tailwind CSS v4 + React Router
     ├── index.html
-    ├── public/images/        # Local creative venue, catering, gallery & avatar imagery
+    ├── public/images/        # Custom brand logo PNG, favicon & visual assets
     ├── vite.config.js        # Dev proxy /api & /uploads -> http://localhost:8000
     └── src/
         ├── context/          # AuthContext & useAuth
         ├── components/       # ui/, layout/, auth/, landing/, dashboard/
-        ├── pages/            # Home, Venues, VenueDetail, Catering, Reviews, About, Profile, Login, Register, Terms, Dashboard, NotFound
+        ├── pages/            # Home, Venues, VenueDetail, Services, Packages, DressRental, Vendors, SaaitCalendar, WeddingPlanner, PartnerJoin, Catering, Reviews, About, Profile, Login, Register, Terms, Dashboard, NotFound
         └── utils/            # apiRequest, apiUpload, formatNpr, validators
 ```
 

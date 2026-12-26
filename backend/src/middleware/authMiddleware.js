@@ -30,6 +30,31 @@ export async function protect(req, res, next) {
   next();
 }
 
+export async function optionalAuth(req, res, next) {
+  const bearer = req.headers.authorization?.startsWith("Bearer ")
+    ? req.headers.authorization.slice(7)
+    : null;
+  const token = req.cookies?.[COOKIE_NAME] || bearer;
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const decoded = verifyToken(token);
+    const user = await findById(decoded.id);
+    if (user) {
+      req.userId = user.id;
+      req.userRole = user.role;
+      req.user = user;
+    }
+  } catch {
+    // Invalid or expired session cookies are equivalent to being logged out.
+  }
+
+  return next();
+}
+
 export function restrictTo(...roles) {
   return (req, res, next) => {
     if (!roles.includes(req.userRole)) {

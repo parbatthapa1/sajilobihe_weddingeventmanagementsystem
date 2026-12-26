@@ -43,9 +43,7 @@ export async function listBookings(req, res) {
       req.userId,
       req.userRole === "admin",
     );
-    const venues = await findAllVenues(
-      req.userRole === "admin" ? {} : { ownerId: req.userId },
-    );
+    const venues = await findAllVenues();
     const approvedBookings = bookings.filter((b) => b.status === "approved");
     const totalConfirmedRevenue = approvedBookings.reduce(
       (sum, b) => sum + Number(b.total_amount_npr || 0),
@@ -290,7 +288,11 @@ export async function changeBookingStatus(req, res) {
     throw new AppError("Booking not found", 404);
   }
 
-  if (req.userRole !== "admin" && booking.owner_id !== req.userId) {
+  if (
+    req.userRole !== "admin" &&
+    booking.owner_id !== null &&
+    booking.owner_id !== req.userId
+  ) {
     throw new AppError(
       "You can only manage reservations for your own venues",
       403,

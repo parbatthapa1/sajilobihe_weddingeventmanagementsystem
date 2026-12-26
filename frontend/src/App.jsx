@@ -4,6 +4,13 @@ import Home from "./pages/Home";
 import Venues from "./pages/Venues";
 import VenueDetail from "./pages/VenueDetail";
 import Catering from "./pages/Catering";
+import Vendors from "./pages/Vendors";
+import Services from "./pages/Services";
+import Packages from "./pages/Packages";
+import DressRental from "./pages/DressRental";
+import SaaitCalendar from "./pages/SaaitCalendar";
+import WeddingPlanner from "./pages/WeddingPlanner";
+import PartnerJoin from "./pages/PartnerJoin";
 import About from "./pages/About";
 import Reviews from "./pages/Reviews";
 import Profile from "./pages/Profile";
@@ -21,6 +28,13 @@ export default function App() {
         <Route path="/venues" element={<Venues />} />
         <Route path="/venues/:id" element={<VenueDetail />} />
         <Route path="/catering" element={<Catering />} />
+        <Route path="/vendors" element={<Vendors />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/packages" element={<Packages />} />
+        <Route path="/dress-rental" element={<DressRental />} />
+        <Route path="/saait" element={<SaaitCalendar />} />
+        <Route path="/plan" element={<WeddingPlanner />} />
+        <Route path="/join" element={<PartnerJoin />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/about" element={<About />} />
         <Route path="/profile" element={<Profile />} />
