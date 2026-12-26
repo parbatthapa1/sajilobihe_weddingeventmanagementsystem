@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Venues from "./pages/Venues";
 import VenueDetail from "./pages/VenueDetail";
 import Catering from "./pages/Catering";
+import Vendors from "./pages/Vendors";
 import About from "./pages/About";
 import Reviews from "./pages/Reviews";
 import Profile from "./pages/Profile";
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/venues" element={<Venues />} />
         <Route path="/venues/:id" element={<VenueDetail />} />
         <Route path="/catering" element={<Catering />} />
+        <Route path="/vendors" element={<Vendors />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/about" element={<About />} />
         <Route path="/profile" element={<Profile />} />
