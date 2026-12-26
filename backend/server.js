@@ -12,6 +12,7 @@ import uploadRoutes from "./src/routes/uploadRoutes.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import reviewRoutes from "./src/routes/reviewRoutes.js";
 import vendorRoutes from "./src/routes/vendorRoutes.js";
+import weddingExtrasRoutes from "./src/routes/weddingExtrasRoutes.js";
 
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -80,6 +81,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/vendors", vendorRoutes);
+app.use("/api/extras", weddingExtrasRoutes);
 
 // Error Handling Middleware
 app.use(notFound);
